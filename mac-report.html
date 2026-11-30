@@ -507,7 +507,7 @@
           <span class="item" id="legendBase"><span class="swatch" style="background:var(--baseline)"></span><span id="legendCurrent"></span></span>
         </div>
         <div id="rankChart"></div>
-        <figcaption>Composite score = 25% academics + 30% athletics + 15% facilities + 20% culture fit + 10% affordability. These are the default weights. Schools without Niche grades (not researched yet) have no composite.</figcaption>
+        <figcaption>Composite score = 25% academics + 30% athletics + 15% facilities + 20% culture fit + 10% affordability. These are the default weights. Schools without Niche grades (not researched yet, or Niche grades still to come) have no composite.</figcaption>
       </figure>
       <details class="tview">
         <summary>View as table</summary>
@@ -623,10 +623,10 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=4a0fac5b"></script>
+<script src="data/schools.js?v=cdd70aed"></script>
 <script src="data/history.js"></script>
-<script src="data/flights.js?v=1d72d17c"></script>
-<script src="compare.js?v=6062dae9"></script>
+<script src="data/flights.js?v=82ec6877"></script>
+<script src="compare.js?v=8c04699c"></script>
 <script>
 (function(){
   "use strict";
@@ -766,10 +766,15 @@
     scored.forEach(function(s){
       var volleyballScore = 100 * (maxRank - s.natRank) / (maxRank - minRank);
       var affordScore = 100 * (maxCost - s.cost) / (maxCost - minCost);
+      // Niche shows some grades as "unavailable" (stored null: Hillsdale's athletics, some PSAC branch campuses'
+      // academics). Athletics is then the volleyball rank alone, culture the grade it has; a part with no grade at
+      // all is left out of the composite and the other weights scaled up (below)
       var academics = gradeNum(s.niche.academics);
-      var athletics = 0.7 * volleyballScore + 0.3 * gradeNum(s.niche.athletics);
+      var athleticsGrade = gradeNum(s.niche.athletics);
+      var athletics = athleticsGrade == null ? volleyballScore : 0.7 * volleyballScore + 0.3 * athleticsGrade;
       var facilities = gradeNum(s.niche.campus); // proxy only — see TEST_LINKS.md
-      var culture = (gradeNum(s.niche.diversity) + gradeNum(s.niche.campus)) / 2; // proxy only
+      var cult = [gradeNum(s.niche.diversity), gradeNum(s.niche.campus)].filter(function(v){ return v != null; });
+      var culture = cult.length ? cult.reduce(function(a, b){ return a + b; }, 0) / cult.length : undefined; // proxy only
       s.scores = { academics:academics, athletics:athletics, facilities:facilities, culture:culture, afford:affordScore };
     });
   })();
@@ -777,9 +782,10 @@
   schools.forEach(function(s){
     if(!s.scores){ s.composite = null; s.parts = null; return; }
     var parts = {};
-    var total = 0;
+    var total = 0, wsum = 0, wall = 0;   // wall / wsum = 1 unless a part has no grade
+    CATS.forEach(function(c){ wall += WEIGHTS[c.key]; if (s.scores[c.key] != null) wsum += WEIGHTS[c.key]; });
     CATS.forEach(function(c){
-      var v = s.scores[c.key] * WEIGHTS[c.key];
+      var v = s.scores[c.key] == null ? 0 : s.scores[c.key] * WEIGHTS[c.key] * wall / wsum;
       parts[c.key] = v;
       total += v;
     });
@@ -1094,7 +1100,7 @@
 
       tr.appendChild(td(s.confRank, true));
       ["academics", "athletics", "campus", "diversity"].forEach(function(k){
-        tr.appendChild(td(s.niche ? s.niche[k] : "—", true));
+        tr.appendChild(td(s.niche && s.niche[k] ? s.niche[k] : "—", true));
       });
       tr.appendChild(td(fmtMoney(s.cost), true));
       var compTd = document.createElement("td");
@@ -1464,7 +1470,9 @@
     var mini = document.createElement("div"); mini.className = "mini-bars";
     if(!s.scores){
       var pn = document.createElement("div"); pn.className = "partial-note";
-      pn.textContent = "Not researched yet: no Niche grades, so no composite score. Cost, majors, rank, and location are from IPEDS and Massey.";
+      pn.textContent = s.researched && !s.niche
+        ? "Niche grades still to come, so no composite score yet. Everything else on this card is researched."
+        : "Not researched yet: no Niche grades, so no composite score. Cost, majors, rank, and location are from IPEDS and Massey.";
       mini.appendChild(pn);
     }
     if(s.scores) CATS.forEach(function(c){
@@ -1472,10 +1480,10 @@
       var l = document.createElement("div"); l.className="l"; l.textContent = c.label;
       var track = document.createElement("div"); track.className="mini-track";
       var fill = document.createElement("div"); fill.className="mini-fill";
-      var sv = Math.round(s.scores[c.key]);
-      fill.style.width = sv + "%"; fill.style.background = css(c.slot);
+      var sv = s.scores[c.key] == null ? null : Math.round(s.scores[c.key]);
+      fill.style.width = (sv || 0) + "%"; fill.style.background = css(c.slot);
       track.appendChild(fill);
-      var v = document.createElement("div"); v.className="v"; v.textContent = sv;
+      var v = document.createElement("div"); v.className="v"; v.textContent = sv == null ? "—" : sv;
       row.appendChild(l); row.appendChild(track); row.appendChild(v);
       mini.appendChild(row);
     });

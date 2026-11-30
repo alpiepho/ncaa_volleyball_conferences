@@ -93,6 +93,7 @@
   }
   .empty{ color:var(--text-muted); font-size:14px; }
   .foot{ margin-top:30px; color:var(--text-muted); font-size:13px; }
+  .stage{ color:var(--text-muted); font-size:13px; font-weight:400; }
 </style>
 </head>
 <body>
@@ -115,8 +116,8 @@
     (or on a map) and send the list from <b>Edit settings → Saved schools → Edit list… → Copy</b>.</p>
 </div>
 
-<script src="data/schools.js?v=4a0fac5b"></script>
-<script src="compare.js?v=6062dae9"></script>
+<script src="data/schools.js?v=cdd70aed"></script>
+<script src="compare.js?v=8c04699c"></script>
 <script>
 (function(){
 "use strict";
@@ -201,6 +202,7 @@ DIVS.forEach(function(d){
   list.forEach(function(c){
     var tr = el("tr"), size = confsAll[d][c.masseyConf] || c.schools.length;
     var td = el("td"); td.appendChild(el("b", null, c.indexTitle || c.title));
+    if (c.stage === "no-niche") td.appendChild(el("span", "stage", " · Niche grades to come"));
     var names = c.schools.map(function(id){ return D.researched[id].name; }).sort(function(a, b){ return a.localeCompare(b); });
     td.appendChild(el("span", "schools", names.join(" · ")));
     tr.appendChild(td);

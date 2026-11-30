@@ -1,1 +1,1 @@
-window.SITE_FARES = window.SITE_FARES || {}; window.SITE_FARES["RFD"] = {"t1":{},"db":{"BNA":[52,812,"G4",52,52,null],"LAS":[87,2679,"G4",87,87,null],"LAX":[47,766,"G4",47,47,null],"SFB":[72,3867,"G4",72,72,null]}};
+window.SITE_FARES = window.SITE_FARES || {}; window.SITE_FARES["RFD"] = {"t1":{},"db":{"BNA":[52,812,"G4",52,52,null],"LAS":[87,2679,"G4",87,87,null],"LAX":[47,766,"G4",47,47,null],"PIE":[67,3900,"G4",67,67,null],"SFB":[72,3867,"G4",72,72,null]}};

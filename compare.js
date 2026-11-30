@@ -408,6 +408,7 @@
   function beachLabel(b) {
     if (b === null || b === undefined) return null;
     if (!b.program) return "No program";
+    if (!b.share) return "Program · roster not counted";   // a program whose rosters couldn't be read (PrestoSports sites)
     return BEACH_SHARE[b.share] + " · " + b.crossover + " of " + b.courtSize;
   }
   function beachFlag(b) {
