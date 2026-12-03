@@ -45,13 +45,17 @@
   .pop li{margin:2px 0;}
   .pop .tag{color:#2a78d6; font-weight:700;}
   .pop .s{color:#6b6a66; font-size:12px;}
+  .badge{width:16px; height:16px; border-radius:50%; background:#d92d20; color:#fff; border:2px solid #fff;
+         font:700 11px/12px -apple-system,BlinkMacSystemFont,sans-serif; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.4);}
+  .legend .badge{display:inline-block; width:14px; height:14px; font-size:10px; line-height:10px; box-shadow:none;}
 </style>
 </head>
 <body>
 <div class="top">
 <p class="nav"><a href="players.html">← Known players</a> <a href="../index.html">00 Home</a></p>
 <h1>Known players: map</h1>
-<p class="sub legend"><span><i style="background:#2a78d6"></i>D1 (28)</span><span><i style="background:#e8730c"></i>D2 (23)</span> <span>51 known players at 44 schools;
+<p class="sub legend"><span><i style="background:#2a78d6"></i>D1 (28)</span><span><i style="background:#e8730c"></i>D2 (23)</span> <span><i class="badge">!</i>a player in the transfer portal</span>
+<span>51 known players at 44 schools;
 a bigger circle has more players. Click one for the players and the school's report card.</span></p>
 </div>
 <div id="map"></div>
@@ -90,9 +94,19 @@ a bigger circle has more players. Click one for the players and the school's rep
   }
   var bounds = [];
   SCHOOLS.sort(function(a, b){ return b.players.length - a.players.length; }).forEach(function(s){
-    L.circleMarker([s.lat, s.lon], { radius: 6 + 3 * Math.sqrt(s.players.length), color: "#222", weight: 1,
+    var r = 6 + 3 * Math.sqrt(s.players.length);
+    var dot = L.circleMarker([s.lat, s.lon], { radius: r, color: "#222", weight: 1,
       fillColor: COLORS[s.div] || "#888", fillOpacity: 0.85 })
       .bindTooltip(s.name + " (" + s.players.length + ")").bindPopup(popup(s)).addTo(map);
+    // a red "!" badge on the circle's upper right when any of its players is in the transfer portal
+    var inPortal = s.players.filter(function(p){ return p.portal; }).length;
+    if (inPortal){
+      var off = Math.round(r * 0.7);
+      L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "", html: '<div class="badge">!</div>',
+        iconSize: [16, 16], iconAnchor: [8 - off, 8 + off] }), zIndexOffset: 1000,
+        title: s.name + ": " + inPortal + " in the transfer portal", alt: "in portal", keyboard: false })
+        .on("click", function(){ dot.openPopup(); }).addTo(map);
+    }
     bounds.push([s.lat, s.lon]);
   });
   map.fitBounds(bounds, { padding:[30, 30], maxZoom:8 });
