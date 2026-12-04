@@ -1069,6 +1069,28 @@
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
 
+  // ------------------------------------------------------------ coaching changes (COACHING_CHANGES.md)
+  // teams[*].coach = {status: "hired"|"open", out, outWhy, outDate, in, inDate}, from the build's COACH_DATA.txt
+  function coachChange(m) { var t = team(m); return t && t.coach || null; }
+  var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function coachDate(iso) { return iso ? MONTH_SHORT[+iso.slice(5, 7) - 1] + " " + (+iso.slice(8, 10)) : ""; }
+  // "New head coach Kendra Potts (hired Nov 30); replaced Tony Graystone (fired, Sep 13)"
+  function coachText(c) {
+    if (!c) return "";
+    var out = c.out ? c.out + " (" + [c.outWhy, coachDate(c.outDate)].filter(Boolean).join(", ") + ")" : "";
+    if (c.status === "hired")
+      return "New head coach " + c["in"] + (c.inDate ? " (hired " + coachDate(c.inDate) + ")" : "") + (out ? "; replaced " + out : "");
+    return "Head coach job open" + (out ? ": " + out : "");
+  }
+  // mark a school name element: orange highlight (theme.js styles .coach-chg; Edit settings turns it off), hover text
+  function markCoach(el, m) {
+    var c = coachChange(m);
+    if (!c || !el) return el;
+    el.classList.add("coach-chg");
+    el.title = (el.title ? el.title + "\n" : "") + coachText(c);
+    return el;
+  }
+
   // display name per Massey team: the report name when researched, else IPEDS
   function displayName(m) {
     var d = D(), t = d.teams[m];
@@ -1853,6 +1875,7 @@
     storageAvailable: function () { if (storageOk === null) storage(); return storageOk; },
     matchMajors: matchMajors, activeMajors: activeMajors,
     team: team, schoolRecord: schoolRecord,
+    coachChange: coachChange, coachText: coachText, coachDate: coachDate, markCoach: markCoach,
     resolveCost: resolveCost, costFlag: costFlag, programsFor: programsFor, programLines: programLines,
     climateTemps: climateTemps, climateSky: climateSky, climateWhere: climateWhere,
     climateUrl: climateUrl,

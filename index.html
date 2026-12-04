@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=6e63a942"></script>
+<head><script src="theme.js?v=dd1d1b73"></script>
 <meta charset="UTF-8">
 <title>NCAA Women's Volleyball Conferences 2026</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -781,6 +781,11 @@
         <span class="view-title" id="view-title">Layout</span>
         <label><input type="checkbox" id="f-multi"> Multiple columns (wide screens)</label>
       </div>
+      <div class="view-sec" role="group" aria-labelledby="coach-title" id="coach-sec" hidden>
+        <span class="view-title" id="coach-title">Highlight</span>
+        <label><input type="checkbox" id="f-coach"> <span class="coach-chg">Coaching changes</span> in orange
+          (<a href="coaching.html">list</a>)</label>
+      </div>
       <div class="saved-sec" aria-labelledby="saved-title">
         <span class="saved-title" id="saved-title">Saved schools</span>
         <!-- up to 12 lists (SAVED_DROPDOWN.md); everything below and on the other pages uses the selected one -->
@@ -1022,6 +1027,8 @@
       <span class="pos-links"><a href="portal/all.html">All</a> <a href="portal/setters.html">Setters</a> <a href="portal/outside-hitters.html">Outside Hitters</a> <a href="portal/opposites.html">Opposites / Right Sides</a> <a href="portal/middle-blockers.html">Middle Blockers</a> <a href="portal/liberos.html">Liberos / DS</a></span></li>
     <li><a href="known/players.html">Known players</a>
       <span class="what">51 marked known, and 204 more from Colorado</span></li>
+    <li><a href="coaching.html">Coaching changes</a>
+      <span class="what">3 new head coaches, 20 open jobs (D1, copied Dec 4)</span></li>
     <li><a id="help-list-link" href="help.html">How to use this site</a>
       <span class="what">settings, reports, maps, saving schools</span></li>
     <li><a id="sitemap-link" href="sitemap.html">Site map</a>
@@ -1068,8 +1075,8 @@
 </div>
 </main>
 
-<script src="data/schools.js?v=cdd70aed"></script>
-<script src="compare.js?v=8c04699c"></script>
+<script src="data/schools.js?v=534ec1a3"></script>
+<script src="compare.js?v=3a126ce2"></script>
 <script src="data/places.js?v=9f2e48c7"></script>
 <script>
 (function(){
@@ -1319,6 +1326,13 @@ function saveView(change){
   return v;
 }
 $("f-multi").addEventListener("change", function(){ applyView(saveView({ multi: this.checked, single: undefined })); });
+// coaching changes highlight (COACHING_CHANGES.md): on by default; theme.js applies it on every page
+if (D.meta.coaching) $("coach-sec").hidden = false;
+$("f-coach").checked = window.ncaaTheme.coachOn();
+$("f-coach").addEventListener("change", function(){
+  saveView({ coach: this.checked ? undefined : false });
+  window.ncaaTheme.apply(window.ncaaTheme.get());
+});
 
 // Theme: Auto / Light / Dark (theme.js applies it on every page, and in other open tabs)
 var themeNow = "auto";
@@ -1336,7 +1350,7 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="theme"]'), f
 applyView(loadView());
 applyThemePick(window.ncaaTheme.get());
 window.addEventListener("storage", function(e){
-  if (e.key === VIEW_KEY){ applyView(loadView()); applyThemePick(window.ncaaTheme.get()); }
+  if (e.key === VIEW_KEY){ applyView(loadView()); applyThemePick(window.ncaaTheme.get()); $("f-coach").checked = window.ncaaTheme.coachOn(); }
 });
 
 // ---------------------------------------------------------------- saved schools: section + editor
@@ -2016,7 +2030,8 @@ function renderMiniCard(host, div, confName){
     box.setAttribute("aria-label", "Save " + full);
     box.addEventListener("change", function(){ saved = C.setSaved(m, box.checked); refreshSaved(); });
     label.appendChild(box);
-    var name = el("span", "mini-school-name", full);
+    var name = el("span", "mini-school-name");
+    name.appendChild(C.markCoach(el("span", null, full), m));   // orange when its head coach changed
     name.appendChild(el("span", "div-tag", t.division));
     name.title = full;
     name.appendChild(el("small", null, teamWhere(m) + " · Massey #" + t.rank + (m === settings.school ? " · comparing to" : "")));

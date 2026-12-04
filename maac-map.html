@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=6e63a942"></script>
+<head><script src="theme.js?v=dd1d1b73"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Metro Atlantic Athletic Conference School Map</title>
@@ -163,8 +163,8 @@
   </aside>
 </div>
 
-<script src="data/schools.js?v=cdd70aed"></script>
-<script src="compare.js?v=8c04699c"></script>
+<script src="data/schools.js?v=534ec1a3"></script>
+<script src="compare.js?v=3a126ce2"></script>
 <script>
 (function(){
   "use strict";
@@ -341,6 +341,13 @@
     var wrap = document.createElement("div");
     wrap.className = "pop";
     var h = document.createElement("h3"); h.textContent = s.name; wrap.appendChild(h);
+    var cc = C.coachChange(s.team);   // coaching change (COACHING_CHANGES.md): orange name, and the change
+    if (cc){
+      var hn = C.markCoach(document.createElement("span"), s.team); hn.textContent = s.name;
+      h.textContent = ""; h.appendChild(hn);
+      var ccl = document.createElement("div"); ccl.className = "where"; ccl.textContent = C.coachText(cc);
+      wrap.appendChild(ccl);
+    }
     var w = document.createElement("div"); w.className = "where";
     w.textContent = s.city + ", " + s.state + (s.locale ? " · " + s.locale : "");
     wrap.appendChild(w);

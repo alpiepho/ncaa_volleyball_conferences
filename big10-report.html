@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="theme.js?v=6e63a942"></script><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="en"><head><script src="theme.js?v=dd1d1b73"></script><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Big Ten Conference Scouting Report</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -623,10 +623,10 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=cdd70aed"></script>
+<script src="data/schools.js?v=534ec1a3"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
-<script src="compare.js?v=8c04699c"></script>
+<script src="compare.js?v=3a126ce2"></script>
 <script>
 (function(){
   "use strict";
@@ -722,7 +722,7 @@
   function profileLink(s){
     var a = document.createElement("a"); a.className = "schoolname"; a.textContent = s.name;
     a.href = "#" + profileId(s); a.title = "Go to " + s.name + "'s profile card (07 Profile)";
-    return a;
+    return C.markCoach(a, s.masseyName);
   }
 
   // school name with its source links (01 Table, 06 Flags); toProfile links the name to its 07 Profile card
@@ -730,7 +730,7 @@
     var cell = document.createElement("td"); cell.className = "school";
     var name = document.createElement(toProfile ? "a" : "span"); name.className = "schoolname"; name.textContent = s.name;
     if (toProfile){ name.href = "#" + profileId(s); name.title = "Go to " + s.name + "'s profile card (07 Profile)"; }
-    cell.appendChild(name);
+    cell.appendChild(C.markCoach(name, s.masseyName));
     var chips = document.createElement("div"); chips.className = "src-row tight";
     addLink(chips, s.links.schedule, "Sched");
     addLink(chips, s.links.roster, "Roster");
@@ -1451,7 +1451,9 @@
 
     var top = document.createElement("div"); top.className = "profile-top";
     var left = document.createElement("div");
-    var h3 = document.createElement("h3"); h3.textContent = s.name + (s.current ? " (comparing to)" : "");
+    var h3 = document.createElement("h3");
+    var h3n = C.markCoach(document.createElement("span"), s.masseyName); h3n.textContent = s.name;
+    h3.appendChild(h3n); if (s.current) h3.appendChild(document.createTextNode(" (comparing to)"));
     var loc = document.createElement("div"); loc.className = "loc";
     loc.textContent = (s.ipeds && s.ipeds.city ? s.ipeds.city + ", " + s.ipeds.state +
       (s.ipeds.locale ? " (" + s.ipeds.locale.toLowerCase() + ")" : "") + " · " : "") +
@@ -1529,6 +1531,14 @@
     if(sac && !s.current){
       var dv = s.composite != null && sac.composite != null ? s.composite - sac.composite : null;
       side.appendChild(kv("vs. " + CONFIG.currentName, dv == null ? "—" : (dv >= 0 ? "+" : "") + dv.toFixed(1) + " composite"));
+    }
+    var cc = C.coachChange(s.masseyName);   // COACHING_CHANGES.md: from the coaching tracker copy
+    if(cc){
+      var ccRow = document.createElement("div"); ccRow.className = "kv";
+      var ccK = document.createElement("div"); ccK.className = "k"; ccK.textContent = "Coaching change";
+      var ccV = document.createElement("div"); ccV.className = "v";
+      ccV.appendChild(srcLink(carry("coaching.html"), C.coachText(cc)));   // the list of every change ccRow.appendChild(ccK); ccRow.appendChild(ccV);
+      side.appendChild(ccRow);
     }
     if(s.coachStaff && s.coachStaff[0]){
       var hcRow = document.createElement("div"); hcRow.className = "kv";

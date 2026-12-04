@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=6e63a942"></script>
+<head><script src="theme.js?v=dd1d1b73"></script>
 <meta charset="UTF-8">
 <title>Site Map</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -96,6 +96,7 @@
   <ul class="links">
     <li><a class="carry" href="index.html">Home</a><span class="what">settings, every conference, finding a school</span></li>
     <li><a class="carry" href="researched.html">Researched schools</a><span class="what">how many schools and conferences have a full report</span></li>
+    <li id="coaching-line" hidden><a class="carry" href="coaching.html">Coaching changes</a><span class="what">new head coaches and open jobs (D1)</span></li>
     <li><a class="carry" href="help.html">How to use this site</a><span class="what">settings, reports, maps, saving schools</span></li>
     <li><a class="carry" href="saved-report.html">Saved schools report</a><span class="what">a report of the schools ticked in your selected saved list</span></li>
     <li><a class="carry" href="saved-map.html">Saved schools map</a><span class="what">the same schools on a map</span></li>
@@ -119,13 +120,14 @@
     (in 07 Profile sources) where one exists.</p>
 </div>
 
-<script src="data/schools.js?v=cdd70aed"></script>
+<script src="data/schools.js?v=534ec1a3"></script>
 <script src="data/history.js"></script>
-<script src="compare.js?v=8c04699c"></script>
+<script src="compare.js?v=3a126ce2"></script>
 <script>
 (function(){
 "use strict";
 var D = window.SITE_DATA, C = window.Compare, settings = C.load();
+if (D.meta.coaching) document.getElementById("coaching-line").hidden = false;   // only when the build had COACH_DATA.txt
 var DIVS = ["D1", "D2", "D3"], NAMES = {D1: "Division I", D2: "Division II", D3: "Division III"};
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function carry(href){ return C.withSettings(href, settings); }
