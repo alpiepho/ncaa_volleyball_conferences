@@ -159,6 +159,8 @@
     padding:6px 12px;
   }
   nav.jump a:hover{ color:var(--accent); border-color:var(--accent); }
+  /* a phone: one row of chips, so Find a school sits higher and its list has room above the keyboard */
+  @media (max-width: 480px){ nav.jump{ gap:5px; } nav.jump a{ padding:6px 9px; } }
   /* saved report/map chips (SAVE_SCHOOLS.md): green like the saved rows; open in a new tab */
   nav.jump a.carry-saved{ color:var(--saved); border-color:var(--saved); background:var(--saved-soft); }
   nav.jump a.carry-saved:hover{ color:var(--text-primary); }
@@ -987,14 +989,13 @@
       </form>
     </dialog>
     <nav class="jump">
-      <a href="#d1-other">D1 Conferences</a>
-      <a href="#d2-other">D2 Conferences</a>
-      <a href="#d3-other">D3 Conferences</a>
-      <a href="#d1-reports">D1 Reports</a>
-      <a href="#d2-reports">D2 Reports</a>
-      <a href="#d3-reports">D3 Reports</a>
-      <a class="carry-saved" data-href="saved-report.html" href="saved-report.html" target="_blank" rel="noopener" hidden>Saved report ↗</a>
-      <a class="carry-saved" data-href="saved-map.html" href="saved-map.html" target="_blank" rel="noopener" hidden>Saved map ↗</a>
+      <!-- kept short so the header stays small on a phone (the keyboard covers less of Find a school's list) -->
+      <a href="#d1-other" title="Division I conferences">D1</a>
+      <a href="#d2-other" title="Division II conferences">D2</a>
+      <a href="#d3-other" title="Division III conferences">D3</a>
+      <a class="carry-link" data-href="sitemap.html" href="sitemap.html" title="Site map: every page">Site</a>
+      <a class="carry-saved" data-href="saved-report.html" href="saved-report.html" target="_blank" rel="noopener" title="Report of your saved schools" hidden>Report ↗</a>
+      <a class="carry-saved" data-href="saved-map.html" href="saved-map.html" target="_blank" rel="noopener" title="Map of your saved schools" hidden>Map ↗</a>
     </nav>
     <!-- find a school: jumps to its row in its conference's card (with that conference's report and map) -->
     <div class="find" role="search">
@@ -1051,24 +1052,6 @@
     <div class="block-head"><h2>Conferences</h2><span class="tag">Division III</span></div>
     <p class="block-desc" id="d3-other-desc"></p>
     <div class="mini-grid" id="d3-other-grid"></div>
-  </section>
-
-  <section class="block" id="d1-reports">
-    <div class="block-head"><h2>Existing Reports</h2><span class="tag">Division I</span></div>
-    <p class="empty-note" id="d1-reports-empty"></p>
-    <div class="grid" id="d1-reports-grid"></div>
-  </section>
-
-  <section class="block" id="d2-reports">
-    <div class="block-head"><h2>Existing Reports</h2><span class="tag">Division II</span></div>
-    <p class="empty-note" id="d2-reports-empty"></p>
-    <div class="grid" id="d2-reports-grid"></div>
-  </section>
-
-  <section class="block" id="d3-reports">
-    <div class="block-head"><h2>Existing Reports</h2><span class="tag">Division III</span></div>
-    <p class="empty-note" id="d3-reports-empty"></p>
-    <div class="grid" id="d3-reports-grid"></div>
   </section>
 
   <footer id="footer"></footer>
@@ -1957,36 +1940,6 @@ function renderSummary(){
 }
 
 // ---------------------------------------------------------------- cards
-function renderReportCard(host, slug){
-  var c = D.conferences[slug], base = settings.school ? C.schoolRecord(settings.school) : null;
-  var card = el("div", "card");
-  var head = el("div", "card-head");
-  var h3 = el("h3", null, c.indexTitle || c.title);
-  h3.appendChild(el("span", "div-tag", c.division));
-  addRegion(h3, c.schools.map(function(id){ return D.researched[id].masseyName; }));
-  head.appendChild(h3);
-  head.appendChild(el("span", "count", c.schools.length + " schools"));
-  card.appendChild(head);
-
-  var row = el("div", "open-row");
-  row.appendChild(link("open", carry(slug + "-report.html"), "Open report ↗"));
-  row.appendChild(link("open", carry(slug + "-map.html"), "Open map ↗"));
-  card.appendChild(row);
-
-  var chips = el("div", "schools");
-  var names = c.schools.map(function(id){ return D.researched[id]; });
-  function chip(cls, name, team){
-    var ch = el("span", cls, name);
-    ch.setAttribute("data-team", team);   // refreshSaved() marks saved schools
-    chips.appendChild(ch);
-  }
-  if (base && !names.some(function(r){ return r.id === base.id; })) chip("chip current", base.name, base.masseyName);
-  names.forEach(function(r){
-    chip("chip" + (base && r.id === base.id ? " current" : ""), r.name, r.masseyName);
-  });
-  card.appendChild(chips);
-  host.appendChild(card);
-}
 
 // " - west": the region most of the conference's schools are in (C.confRegion, the Create list's regions)
 function addRegion(host, teams){
@@ -2076,12 +2029,6 @@ function refreshSaved(){
     });
     card.querySelector("h4 .n-saved").textContent = k ? " · " + k + " saved" : "";
   });
-  // report-card chips get the same check as the conference-list rows
-  Array.prototype.forEach.call(document.querySelectorAll(".card .chip[data-team]"), function(ch){
-    var is = !!on[ch.getAttribute("data-team")];
-    ch.classList.toggle("saved", is);
-    if (is) ch.title = "Saved school"; else ch.removeAttribute("title");
-  });
   renderSummary();
   renderSavedSection();
 }
@@ -2089,18 +2036,11 @@ function refreshSaved(){
 function renderCards(){
   DIVS.forEach(function(div){
     var lc = div.toLowerCase();
-    var grid = $(lc + "-reports-grid"), empty = $(lc + "-reports-empty");
-    grid.innerHTML = "";
-    var slugs = Object.keys(D.conferences).filter(function(s){ return D.conferences[s].division === div; })
-      .sort(function(a, b){ return (D.conferences[a].indexTitle || a).localeCompare(D.conferences[b].indexTitle || b); });
-    empty.textContent = slugs.length ? "" : "No " + div + " reports built yet.";
-    slugs.forEach(function(s){ renderReportCard(grid, s); });
-
     var confs = Object.keys(TEAMS_BY_CONF[div] || {}).sort();
     var total = confs.reduce(function(n, c){ return n + TEAMS_BY_CONF[div][c].length; }, 0);
     var withReport = confs.filter(function(c){ return REPORT_BY_CONF[c]; }).length;
     $(lc + "-other-desc").textContent = confs.length + " conferences, " + total + " teams" +
-      (withReport ? " — " + withReport + " with a full report, linked below." : " — no full reports for these yet.");
+      (withReport ? " — " + withReport + " with a full report (Open report on its card)." : " — no full reports for these yet.");
     var mg = $(lc + "-other-grid");
     mg.innerHTML = "";
     confs.forEach(function(c){ renderMiniCard(mg, div, c); });
@@ -2207,7 +2147,7 @@ $("sitemap-link").href = carry("sitemap.html");
 });
 // saved report/map links carry the current settings (set again whenever the settings line redraws)
 function carrySaved(){
-  Array.prototype.forEach.call(document.querySelectorAll("a.carry-saved"), function(a){ a.href = carry(a.getAttribute("data-href")); });
+  Array.prototype.forEach.call(document.querySelectorAll("a.carry-saved, a.carry-link"), function(a){ a.href = carry(a.getAttribute("data-href")); });
 }
 carrySaved();
 fillForm();
