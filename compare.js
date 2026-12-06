@@ -1078,9 +1078,11 @@
   function coachText(c) {
     if (!c) return "";
     var out = c.out ? c.out + " (" + [c.outWhy, coachDate(c.outDate)].filter(Boolean).join(", ") + ")" : "";
+    var note = c.note ? " · " + c.note : "";
+    var hired = [c.inFrom ? "from " + c.inFrom : "", c.inDate ? "hired " + coachDate(c.inDate) : ""].filter(Boolean).join(", ");
     if (c.status === "hired")
-      return "New head coach " + c["in"] + (c.inDate ? " (hired " + coachDate(c.inDate) + ")" : "") + (out ? "; replaced " + out : "");
-    return "Head coach job open" + (out ? ": " + out : "");
+      return "New head coach " + c["in"] + (hired ? " (" + hired + ")" : "") + (out ? "; replaced " + out : "") + note;
+    return "Head coach job open" + (out ? ": " + out : "") + note;
   }
   // mark a school name element: orange highlight (theme.js styles .coach-chg; Edit settings turns it off), hover text
   function markCoach(el, m) {
