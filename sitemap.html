@@ -65,6 +65,7 @@
   ul.links a{ text-decoration:none; font-weight:600; }
   ul.links a:hover{ text-decoration:underline; }
   ul.links .what{ color:var(--text-muted); }
+  ul.links b{ font-weight:600; }
   ul.links .what::before{ content:" — "; }
   ul.cols{ columns:3 240px; column-gap:28px; }
   ul.confs li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:10px; align-items:baseline;
@@ -86,7 +87,6 @@
     as the rest of the site's links do.</p>
   <nav class="toc" aria-label="Contents">
     <a href="#main">Main pages</a>
-    <a href="#outgoing">Outgoing starters</a>
     <a href="#reports">Conference reports</a>
     <a href="#maps">Other conference maps</a>
     <a href="#history">Position histories</a>
@@ -96,14 +96,14 @@
   <ul class="links">
     <li><a class="carry" href="index.html">Home</a><span class="what">settings, every conference, finding a school</span></li>
     <li><a class="carry" href="researched.html">Researched schools</a><span class="what">how many schools and conferences have a full report</span></li>
+    <li id="outgoing-line"><b>Outgoing starters</b><span class="what">D1 programs losing a starter after this season; by position: </span></li>
+    <li><a href="portal/all.html">Transfer portal</a><span class="what">entries and commits, all by school; by position: <a href="portal/setters.html">Setters</a>, <a href="portal/outside-hitters.html">Outside Hitters</a>, <a href="portal/opposites.html">Opposites / Right Sides</a>, <a href="portal/middle-blockers.html">Middle Blockers</a>, <a href="portal/liberos.html">Liberos / DS</a></span></li>
+    <li><a href="known/players.html">Known players</a><span class="what">51 marked known, and 204 more from Colorado; <a href="known/map.html">map</a> of their schools</span></li>
     <li id="coaching-line" hidden><a class="carry" href="coaching.html">Coaching changes</a><span class="what">new head coaches and open jobs (D1)</span></li>
     <li><a class="carry" href="help.html">How to use this site</a><span class="what">settings, reports, maps, saving schools</span></li>
     <li><a class="carry" href="saved-report.html">Saved schools report</a><span class="what">a report of the schools ticked in your selected saved list</span></li>
     <li><a class="carry" href="saved-map.html">Saved schools map</a><span class="what">the same schools on a map</span></li>
   </ul>
-
-  <h2 id="outgoing">Outgoing starters</h2>
-  <ul class="links" id="outgoing-list"></ul>
 
   <h2 id="reports">Conference reports<span class="count" id="reports-count"></span></h2>
   <div id="reports-list"></div>
@@ -142,13 +142,12 @@ function confMapHref(div, confName){
   return "maps/" + div.toLowerCase() + "-" + slug + "-map.html";
 }
 
-// outgoing starters, one page per position
-var out = document.getElementById("outgoing-list");
-["S", "OH", "OPP", "MB", "L"].forEach(function(code){
-  var li = el("li");
-  li.appendChild(link("Outgoing " + (code === "S" ? "setters" : code === "L" ? "liberos / DS" : C.positionSpec(code).plural.toLowerCase()), C.OUTGOING_PAGES[code]));
-  li.appendChild(el("span", "what", "D1 programs losing a starter after this season"));
-  out.appendChild(li);
+// outgoing starters: one line, a link per position (laid out like the transfer portal line)
+var out = document.querySelector("#outgoing-line .what"),
+    OUT_NAMES = {S: "Setters", OH: "Outside Hitters", OPP: "Opposites / Right Sides", MB: "Middle Blockers", L: "Liberos / DS"};
+["S", "OH", "OPP", "MB", "L"].forEach(function(code, i){
+  if (i) out.appendChild(document.createTextNode(", "));
+  out.appendChild(link(OUT_NAMES[code], C.OUTGOING_PAGES[code]));
 });
 
 // conferences: Massey conference -> team count, per division
