@@ -623,10 +623,10 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=320f393b"></script>
+<script src="data/schools.js?v=c24192be"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
-<script src="compare.js?v=3c8d333a"></script>
+<script src="compare.js?v=34c1f530"></script>
 <script>
 (function(){
   "use strict";
@@ -1045,7 +1045,7 @@
     var todo = cands.filter(function(s){ return !s.beach; }).map(function(s){ return s.name; });
     notes.push("Beach volleyball: whether the school has an NCAA women's beach team, and how many of its fall court players were also " +
       "on its spring beach roster (both from the school's athletics site; same first and last name plus the same hometown). " +
-      "Good = Most (at least half the court roster) or Some; Watch = a separate beach team (None) or no program. " +
+      "Good = Most (at least half the court roster) or Some; Watch = Separate team (a beach program, but none of its court players on it) or no program. " +
       prog.length + " of " + n + " have a program; court players crossed over at " + cross.length +
       (cross.length ? ": " + C.join(cross.map(function(s){ return esc(s.name) + " (" + esc(s.flagDetail.beach) + ")"; })) : "") + ". " +
       (todo.length ? "Not researched: " + list(todo) + ". " : "") +
@@ -1570,10 +1570,9 @@
         bV.textContent = "No program";
       } else {
         // same label as the flag chip: "Some · 2 of 18" (BEACH_PLAN.md Step C)
-        var share = { most:"Most", some:"Some", none:"None" }[b.share];
+        var share = { most:"Most", some:"Some", none:"Separate team" }[b.share];
         bV.appendChild(document.createTextNode(share + " · " + b.crossover + " of " + b.courtSize + " fall " + b.courtSeason +
-          " court players were on the spring " + b.beachSeason + " beach roster" +
-          (b.share === "none" ? " (separate team)" : "") + " · "));
+          " court players were on the spring " + b.beachSeason + " beach roster · "));
         addLink(bV, s.links.beachRoster, "Beach roster");
         if (beachHref(s)) {
           bV.appendChild(document.createTextNode(" · "));

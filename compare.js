@@ -404,7 +404,9 @@
     return cols;
   }
 
-  var BEACH_SHARE = { most: "Most", some: "Some", none: "None" };
+  // "none": the school has a beach team but none of its court players are on it; "Separate team", never "None",
+  // which read as no beach program at all (UC Davis, 2026-12-08)
+  var BEACH_SHARE = { most: "Most", some: "Some", none: "Separate team" };
   function beachLabel(b) {
     if (b === null || b === undefined) return null;
     if (!b.program) return "No program";
