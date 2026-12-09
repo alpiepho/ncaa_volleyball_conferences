@@ -289,6 +289,11 @@
     border:1px solid var(--border); color:var(--text-secondary); white-space:nowrap;
   }
   .ret-tag{font-size:11px; color:var(--text-muted); margin-top:2px;}
+  .portal-mark{font-size:10.5px; font-weight:700; color:#c2410c; text-decoration:none; border:1px solid currentColor;
+               border-radius:999px; padding:0 6px; margin-left:2px; white-space:nowrap;}
+  .portal-mark.commit{color:var(--good, #15803d);}
+  .portal-mark.wd{color:var(--text-muted); font-weight:600;}
+  .portal-in{margin-top:6px; color:var(--text-secondary, inherit);}
 
   /* source links */
   a.srclink{color:var(--series-1); text-decoration:none; font-weight:600;}
@@ -624,9 +629,10 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=206f6c8c"></script>
+<script src="data/schools.js?v=9c4043bd"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
+<script src="data/portal.js?v=825f6e94"></script>
 <script src="compare.js?v=34c1f530"></script>
 <script>
 (function(){
@@ -637,6 +643,31 @@
   // Every row, cost, flag, and comparison is computed here from SITE_DATA and
   // the viewer's settings (compare.js). Source: tools/site/report_template.html.
   var C = window.Compare, D = window.SITE_DATA;
+  // transfer portal marks for panel 05 (data/portal.js, written only by a personal build; PORTAL_PLAN.md)
+  var PORTAL = window.SITE_PORTAL || null, PORTAL_IN = window.SITE_PORTAL_IN || null;
+  // "Committed here (portal): Name (S) from School; ...": players committed to this school, at the foot of its 05 card
+  function portalIncoming(s){
+    var list = PORTAL_IN && PORTAL_IN[s.id];
+    if (!list || !list.length) return null;
+    var d = document.createElement("div"); d.className = "ret-tag portal-in";
+    var b = document.createElement("a"); b.href = "portal/all.html"; b.target = "_blank"; b.rel = "noopener";
+    b.className = "portal-mark commit"; b.textContent = "committed here"; b.title = "Transfer portal commits to this school (personal portal pages)";
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(" " + list.map(function(p){
+      return p.name + (p.pos ? " (" + p.pos + ")" : "") + (p.from ? " from " + p.from : "");
+    }).join("; ")));
+    return d;
+  }
+  function portalKey(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function portalMark(s, name){
+    var m = PORTAL && name && (PORTAL[s.id] || {})[portalKey(name)];
+    if (!m) return null;
+    var a = document.createElement("a"); a.href = "portal/all.html"; a.target = "_blank"; a.rel = "noopener";
+    a.className = "portal-mark" + (m.s === "Commit" ? " commit" : m.s === "Withdrawn" ? " wd" : "");
+    a.textContent = m.s === "Commit" ? "committed to " + m.to : m.s === "Withdrawn" ? "withdrew from portal" : "in portal";
+    a.title = "Transfer portal" + (m.d ? ", posted " + m.d : "") + " (personal portal pages)";
+    return a;
+  }
   var SLUG = "acc";
   // "saved": the saved-schools report (SAVE_SCHOOLS.md) — rows come from the saved list in this
   // browser, each school with its own conference, instead of one conference's members
@@ -1308,6 +1339,7 @@
         var sname = document.createElement("span"); sname.className="sname"; sname.textContent = st.name || "";   // null = not stored (D13): jersey and class only
         var cls = document.createElement("span"); cls.style.fontSize="11px"; cls.style.color="var(--text-muted)"; cls.textContent = st.cls;
         row.appendChild(jersey); row.appendChild(sname); row.appendChild(cls);
+        var pmk = portalMark(s, st.name); if (pmk) row.appendChild(pmk);
         if(st.height){
           var ht = document.createElement("span"); ht.style.fontSize="11px"; ht.style.color="var(--text-muted)"; ht.textContent = "· " + st.height;
           row.appendChild(ht);
@@ -1329,6 +1361,7 @@
       var offNote = document.createElement("div"); offNote.className = "ret-tag"; offNote.style.fontWeight = "600"; offNote.style.color = "var(--text-secondary)";
       offNote.textContent = s.offenseNote || "Setters not researched for this school yet";
       card.appendChild(offNote);
+      var pin = portalIncoming(s); if (pin) card.appendChild(pin);
 
       var chips = document.createElement("div"); chips.className = "src-row tight";
       addLink(chips, s.links.schedule, "Sched");
@@ -1382,6 +1415,7 @@
         var meta1 = document.createElement("span"); meta1.style.fontSize = "11px"; meta1.style.color = "var(--text-muted)";
         meta1.textContent = [p.pos, p.cls, p.height].filter(Boolean).join(" · ");
         row.appendChild(jersey); row.appendChild(sname); row.appendChild(meta1);
+        var pmk = portalMark(s, p.name); if (pmk) row.appendChild(pmk);
         card.appendChild(row);
         var meta = document.createElement("div"); meta.className = "meta";
         var main = document.createElement("div"); main.className = "assists";
@@ -1400,6 +1434,7 @@
         var ret = document.createElement("div"); ret.className = "ret-tag"; ret.textContent = retTag(p.cls);
         card.appendChild(ret);
       });
+      var pin = portalIncoming(s); if (pin) card.appendChild(pin);
       var chips = document.createElement("div"); chips.className = "src-row tight";
       addLink(chips, s.links.roster, "Roster");
       addLink(chips, s.links.stats, "Stats");
@@ -1510,6 +1545,9 @@
     }
     if(HOME && s.ipeds && s.ipeds.lat != null){
       side.appendChild(kv("Distance from home", milesBetween(HOME, s.ipeds).toLocaleString() + " mi from " + HOME.city + ", " + HOME.state + " (straight line)"));
+    }
+    if(s.undergrads){
+      side.appendChild(kv("Undergraduates", s.undergrads.toLocaleString() + " (IPEDS fall " + D.meta.enrollYear + " enrollment)"));
     }
     if(s.programs && s.programs.length){
       // IPEDS 2025 completions for the profile's majors: bachelor's graduates
