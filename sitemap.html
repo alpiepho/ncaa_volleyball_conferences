@@ -94,15 +94,21 @@
 
   <h2 id="main">Main pages</h2>
   <ul class="links">
-    <li><a class="carry" href="index.html">Home</a><span class="what">settings, every conference, finding a school</span></li>
-    <li><a class="carry" href="researched.html">Researched schools</a><span class="what">how many schools and conferences have a full report</span></li>
-    <li id="outgoing-line"><b>Outgoing starters</b><span class="what">D1 programs losing a starter after this season; by position: </span></li>
-    <li><a href="portal/all.html">Transfer portal</a><span class="what">entries and commits, all by school; by position: <a href="portal/setters.html">Setters</a>, <a href="portal/outside-hitters.html">Outside Hitters</a>, <a href="portal/opposites.html">Opposites / Right Sides</a>, <a href="portal/middle-blockers.html">Middle Blockers</a>, <a href="portal/liberos.html">Liberos / DS</a></span></li>
-    <li><a href="known/players.html">Known players</a><span class="what">51 marked known, and 204 more from Colorado; <a href="known/map.html">map</a> of their schools</span></li>
-    <li id="coaching-line" hidden><a class="carry" href="coaching.html">Coaching changes</a><span class="what">new head coaches and open jobs (D1)</span></li>
-    <li><a class="carry" href="help.html">How to use this site</a><span class="what">settings, reports, maps, saving schools</span></li>
-    <li><a class="carry" href="saved-report.html">Saved schools report</a><span class="what">a report of the schools ticked in your selected saved list</span></li>
-    <li><a class="carry" href="saved-map.html">Saved schools map</a><span class="what">the same schools on a map</span></li>
+    <li><a class="carry" href="index.html">Home</a></li>
+    <li><a class="carry" href="researched.html">Researched schools</a></li>
+    <li id="outgoing-line" hidden></li>
+    <li><a href="portal/all.html">Transfer portal – All</a></li>
+    <li><a href="portal/setters.html">Transfer portal – Setters</a></li>
+    <li><a href="portal/outside-hitters.html">Transfer portal – Outside Hitters</a></li>
+    <li><a href="portal/opposites.html">Transfer portal – Opposites / Right Sides</a></li>
+    <li><a href="portal/middle-blockers.html">Transfer portal – Middle Blockers</a></li>
+    <li><a href="portal/liberos.html">Transfer portal – Liberos / DS</a></li>
+    <li><a href="known/players.html">Known players</a></li>
+    <li><a href="known/map.html">Known players – map</a></li>
+    <li id="coaching-line" hidden><a class="carry" href="coaching.html">Coaching changes</a></li>
+    <li><a class="carry" href="help.html">How to use this site</a></li>
+    <li><a class="carry" href="saved-report.html">Saved schools report</a></li>
+    <li><a class="carry" href="saved-map.html">Saved schools map</a></li>
   </ul>
 
   <h2 id="reports">Conference reports<span class="count" id="reports-count"></span></h2>
@@ -120,7 +126,7 @@
     (in 07 Profile sources) where one exists.</p>
 </div>
 
-<script src="data/schools.js?v=42eed9ee"></script>
+<script src="data/schools.js?v=1e67b44c"></script>
 <script src="data/history.js"></script>
 <script src="compare.js?v=34c1f530"></script>
 <script>
@@ -142,12 +148,13 @@ function confMapHref(div, confName){
   return "maps/" + div.toLowerCase() + "-" + slug + "-map.html";
 }
 
-// outgoing starters: one line, a link per position (laid out like the transfer portal line)
-var out = document.querySelector("#outgoing-line .what"),
+// outgoing starters: a line per position page, "Outgoing – Setters" (the transfer portal's lines match)
+var outAt = document.getElementById("outgoing-line"),
     OUT_NAMES = {S: "Setters", OH: "Outside Hitters", OPP: "Opposites / Right Sides", MB: "Middle Blockers", L: "Liberos / DS"};
-["S", "OH", "OPP", "MB", "L"].forEach(function(code, i){
-  if (i) out.appendChild(document.createTextNode(", "));
-  out.appendChild(link(OUT_NAMES[code], C.OUTGOING_PAGES[code]));
+["S", "OH", "OPP", "MB", "L"].forEach(function(code){
+  var li = el("li");
+  li.appendChild(link("Outgoing – " + OUT_NAMES[code], C.OUTGOING_PAGES[code]));
+  outAt.parentNode.insertBefore(li, outAt);
 });
 
 // conferences: Massey conference -> team count, per division

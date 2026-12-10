@@ -143,6 +143,10 @@
     background:var(--surface); border:1px solid var(--border);
     padding:7px 12px; border-radius:8px;
   }
+  /* the intro list and data note fold into "About this report", closed by default */
+  .intro details.about{margin-top:12px;}
+  .intro details.about summary{cursor:pointer; font-size:13px; color:var(--text-muted);}
+  .intro details.about[open] summary{margin-bottom:2px;}
   .mock-note .dot{width:7px;height:7px;border-radius:50%;background:var(--status-warning);flex:0 0 auto;}
 
   section.panel{
@@ -533,7 +537,7 @@
   <code>tools/beach_check.py</code>. Program list cross-checked against the NCAA Directory (women's beach volleyball). Full pull log in <code>data/2026/logs/BIGWEST_RESULTS.md</code>.</footer>
 </main>
 <div class="tt" id="tooltip" role="tooltip"></div>
-<script src="data/schools.js?v=42eed9ee"></script>
+<script src="data/schools.js?v=1e67b44c"></script>
 <script src="compare.js?v=34c1f530"></script>
 <script src="data/beach.js?v=bcf4421c"></script>
 <script>

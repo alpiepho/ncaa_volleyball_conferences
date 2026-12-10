@@ -124,6 +124,10 @@
   }
   /* the intro's page links, one per line under the paragraph (OUTGOING_POSITIONS.md Part C) */
   .sub.intro{ margin-bottom:10px; }
+  /* the intro paragraph folds into "About this site", closed by default */
+  details.about{ margin:0 0 10px; max-width:700px; }
+  details.about summary{ cursor:pointer; font-size:13px; color:var(--text-muted); }
+  details.about[open] summary{ margin-bottom:6px; }
   .site-links{ list-style:none; margin:0 0 22px; padding:0; max-width:700px; display:flex; flex-direction:column; gap:5px; font-size:14px; }
   .site-links li{ color:var(--text-muted); }
   .site-links a{ font-weight:600; text-decoration:none; color:var(--accent); }
@@ -1010,12 +1014,15 @@
 <main>
 <div class="wrap">
   <p class="updated" id="updated"></p>
+  <details class="about"><summary>About this site</summary>
   <p class="sub intro">Every NCAA women's volleyball conference, with a map per conference and full comparison
     reports for the conferences researched so far. Use <b>Edit settings</b> to pick a school to compare against,
     a position, majors, and a home town; the reports and maps use them for cost, majors, and distances.
     Tick the box next to any school to save it to a shortlist, then copy the list from <b>Edit settings</b>
     to send it on. Settings and the list stay in this browser only. Conference and team groupings come from
     Massey Ratings.</p>
+  <p class="sub intro" id="data-dates"></p>
+  </details>
   <!-- site-wide pages: add a new page here as a line, not in the paragraph above (OUTGOING_POSITIONS.md Part C) -->
   <ul class="site-links" aria-label="More pages">
     <li><a id="researched-link" href="researched.html">Researched schools</a>
@@ -1024,12 +1031,12 @@
       <span class="what">D1 programs losing a starter next season, by position:</span>
       <span class="pos-links" id="outgoing-positions"></span></li>
     <li><span class="label">Transfer portal</span>
-      <span class="what">portal entries and commits (copied Dec 9, 6:00 PM; VB Nerd D1 Dec 9, 6:01 PM; SI D1 Dec 9, 6:01 PM), by position:</span>
+      <span class="what">portal entries and commits (copied Dec 9, 10:01 PM; VB Nerd D1 Dec 10, 6:41 AM; SI D1 Dec 10, 6:39 AM), by position:</span>
       <span class="pos-links"><a href="portal/all.html">All</a> <a href="portal/setters.html">Setters</a> <a href="portal/outside-hitters.html">Outside Hitters</a> <a href="portal/opposites.html">Opposites / Right Sides</a> <a href="portal/middle-blockers.html">Middle Blockers</a> <a href="portal/liberos.html">Liberos / DS</a></span></li>
     <li><a href="known/players.html">Known players</a>
       <span class="what">51 marked known, and 204 more from Colorado</span></li>
     <li><a href="coaching.html">Coaching changes</a>
-      <span class="what">7 new head coaches, 22 open jobs (D1, updated Dec 9)</span></li>
+      <span class="what">7 new head coaches, 22 open jobs (D1, updated Dec 10)</span></li>
     <li><a id="help-list-link" href="help.html">How to use this site</a>
       <span class="what">settings, reports, maps, saving schools</span></li>
     <li><a id="sitemap-link" href="sitemap.html">Site map</a>
@@ -1058,7 +1065,7 @@
 </div>
 </main>
 
-<script src="data/schools.js?v=42eed9ee"></script>
+<script src="data/schools.js?v=1e67b44c"></script>
 <script src="compare.js?v=34c1f530"></script>
 <script src="data/places.js?v=9f2e48c7"></script>
 <script>
@@ -2047,23 +2054,31 @@ function renderCards(){
   });
 }
 
-// "Last updated": the newest data date anywhere on the site (Massey snapshot, in-season stats
-// refresh, or a conference pull), not the build date, since a rebuild alone changes no data
+// "Last updated": when the site was last built here (meta.built); the data dates (the newest Massey snapshot /
+// in-season stats refresh, and the Niche and coaching pulls) go in the folded "About this site" (#data-dates)
 function niceDate(iso){
   var p = iso.split("-");
   return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
 }
+function niceTime(hm){
+  var h = +hm.slice(0, 2), m = hm.slice(3, 5);
+  return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM");
+}
 function renderUpdated(){
   var confs = Object.keys(D.conferences).map(function(k){ return D.conferences[k]; });
   var dates = [D.meta.masseyPulled].concat(confs.map(function(c){ return c.statsDate || c.dataDate; })).filter(Boolean).sort();
-  if (!dates.length) return;
+  var built = D.meta.built;
+  if (!built && !dates.length) return;
   var u = $("updated");
   u.appendChild(document.createTextNode("Last updated "));
-  u.appendChild(el("b", null, niceDate(dates[dates.length - 1])));
+  u.appendChild(el("b", null, built ? niceDate(built.slice(0, 10)) + " at " + niceTime(built.slice(11)) : niceDate(dates[dates.length - 1])));
   var pulls = confs.map(function(c){ return c.dataDate; }).filter(Boolean).sort();
-  if (pulls.length) u.appendChild(document.createTextNode(" (Massey ranks and in-season stats; Niche grades and coaching staffs " +
+  var parts = [];
+  if (dates.length) parts.push("Massey ranks and in-season stats as of " + niceDate(dates[dates.length - 1]));
+  if (pulls.length) parts.push("Niche grades and coaching staffs " +
     (pulls[0] === pulls[pulls.length - 1] ? "from " + niceDate(pulls[0]) : "pulled " + niceDate(pulls[0]).replace(pulls[0].slice(0, 4) === pulls[pulls.length - 1].slice(0, 4) ? /, \d{4}$/ : /$^/, "") +
-      " – " + niceDate(pulls[pulls.length - 1])) + ")."));
+      " – " + niceDate(pulls[pulls.length - 1])));
+  if (parts.length) $("data-dates").textContent = parts.join("; ").replace(/^./, function(c){ return c.toUpperCase(); }) + ".";
 }
 
 function renderFooter(){
