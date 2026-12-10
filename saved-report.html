@@ -632,11 +632,11 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=0304c88d"></script>
+<script src="data/schools.js?v=ae5877f8"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
 <script src="data/portal.js?v=dcdaa9a6"></script>
-<script src="compare.js?v=34d9ef21"></script>
+<script src="compare.js?v=6c3aa3a9"></script>
 <script>
 (function(){
   "use strict";
@@ -1692,6 +1692,32 @@
         ca.target = "_blank"; ca.rel = "noopener noreferrer"; ca.textContent = calText; calV.appendChild(ca); }
       else calV.textContent = calText;
       side.appendChild(calRow);
+    }
+
+    // Study coffee near campus (COFFEE.md): each place linked to its own site, else a map search; the source at the end
+    var co = C.coffeeParts(s.coffee);
+    if (co){
+      var coRow = kv("Coffee", ""), coV = coRow.lastChild;
+      if (co.note) coV.title = co.note;
+      if (co.none){ coV.className += " gear-none"; coV.textContent = "none found"; }
+      co.places.forEach(function(p, i){
+        if (i) coV.appendChild(document.createTextNode(i === 1 ? " · also " : " · "));
+        var pa = document.createElement("a"); pa.className = "srclink"; pa.href = p.url || p.map;
+        pa.target = "_blank"; pa.rel = "noopener noreferrer"; pa.textContent = p.name;
+        pa.title = p.url ? "The café's own site" : "Find it on Google Maps";
+        coV.appendChild(pa);
+        var inner = [p.where, i === 0 ? p.why : ""].filter(Boolean).join(", ");
+        if (inner) coV.appendChild(document.createTextNode(" (" + inner + ")"));
+      });
+      if (co.source && co.source.url){
+        coV.appendChild(document.createTextNode(" · "));
+        var cs = document.createElement("a"); cs.className = "srclink" + (co.old ? " gear-none" : ""); cs.href = co.source.url;
+        cs.target = "_blank"; cs.rel = "noopener noreferrer";
+        cs.textContent = (co.source.name || "source") + (co.source.year ? " " + co.source.year : "");
+        cs.title = co.old ? "An older source: check the place is still open" : "Where this pick comes from";
+        coV.appendChild(cs);
+      }
+      side.appendChild(coRow);
     }
 
     var flagLabel = document.createElement("div"); flagLabel.className="k"; flagLabel.style.marginTop="4px"; flagLabel.textContent = "Flags";

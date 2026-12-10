@@ -274,6 +274,8 @@
       // academic calendar (CALENDAR_PLAN.md): IPEDS system for every school, dates when researched and read
       calsys: ip ? ip.calsys || null : null,
       calendar: r ? r.calendar || null : null,
+      // study coffee places near campus (COFFEE.md); null if not researched or not looked up yet
+      coffee: r ? r.coffee || null : null,
       undergrads: ip ? ip.undergrads || null : null
     };
   }
@@ -599,7 +601,8 @@
       ipeds: s.ipeds, programs: programLines(offered, act), offeredMajors: offeredMajors,
       offenseNote: s.offenseNote, coachStaff: s.coachStaff,
       flags: flags, flagDetail: detail, beach: s.beach, links: s.links, climate: s.climate, area: s.area,
-      spirit: s.spirit, undergrads: s.undergrads, gear: s.gear, calsys: s.calsys, calendar: s.calendar
+      spirit: s.spirit, undergrads: s.undergrads, gear: s.gear, calsys: s.calsys, calendar: s.calendar,
+      coffee: s.coffee
     };
     if (s.setter) row.setter = s.setter;
     row.setters = s.setters || [];
@@ -870,6 +873,38 @@
   function calendarText(cal, calsys) {
     var p = calendarParts(cal, calsys);
     return p ? [p.system, p.finals, p.janTerm, p.next].filter(Boolean).join(" · ") : null;
+  }
+
+  // ------------------------------------------------------------ study coffee (COFFEE.md)
+  // a Google Maps search for the place (Maps URLs: no key, nothing stored from Google)
+  // Google Maps search: the street address when stored; otherwise the school's town (and, on campus, the school), so the
+  // search looks by the campus rather than wherever the viewer is
+  function coffeeMapUrl(p, c) {
+    var where = p.address || [p.onCampus && c && c.school, c && c.near].filter(Boolean).join(", ");
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.name + (where ? ", " + where : ""));
+  }
+  // "0.4 mi" / "on campus" / ""
+  function coffeeWhere(p) { return p.onCampus ? "on campus" : (typeof p.miles === "number" ? p.miles.toFixed(1) + " mi" : ""); }
+  // {places: [{name, where, why, url, map}], source: {url, name, year}, old, none, note} for the profile line; null when
+  // nothing was looked up. old: the source is more than 4 years older than the pull.
+  function coffeeParts(c, pulledYear) {
+    if (!c) return null;
+    if (pulledYear === undefined) { var d = root.SITE_DATA; pulledYear = d && d.meta && d.meta.coffee && d.meta.coffee.pulled ? +d.meta.coffee.pulled.slice(0, 4) : null; }
+    var src = c.source || null;
+    return { places: (c.places || []).slice(0, 3).map(function (p) {
+               return { name: p.name, where: coffeeWhere(p), why: p.why || "", url: p.url || null, map: coffeeMapUrl(p, c) }; }),
+             source: src, none: !!c.none || !(c.places || []).length, note: c.note || null,
+             old: !!(src && src.year && pulledYear && pulledYear - src.year > 4) };
+  }
+  // one line: "Tupelo Coffee & Roasting (0.5 mi, closest) · also Temple Coffee (1.6 mi)"
+  function coffeeText(c, pulledYear) {
+    var p = coffeeParts(c, pulledYear);
+    if (!p) return null;
+    if (p.none) return "none found";
+    return p.places.map(function (x, i) {
+      var inner = [x.where, i === 0 ? x.why : ""].filter(Boolean).join(", ");
+      return (i === 1 ? "also " : "") + x.name + (inner ? " (" + inner + ")" : "");
+    }).join(" · ");
   }
 
   // ------------------------------------------------------------ campus size (CAMPUS_SIZE_PLAN.md)
@@ -1940,6 +1975,7 @@
     homeAirport: homeAirport, nonstopAirlines: nonstopAirlines, oneStopAirlines: oneStopAirlines,
     schoolFlights: schoolFlights, fareText: fareText, flightsText: flightsText,
     gearParts: gearParts, gearText: gearText, calendarParts: calendarParts, calendarText: calendarText,
+    coffeeParts: coffeeParts, coffeeText: coffeeText,
     campusParts: campusParts, campusText: campusText
   };
 })(typeof window !== "undefined" ? window : globalThis);
