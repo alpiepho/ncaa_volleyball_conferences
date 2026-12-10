@@ -89,7 +89,7 @@
   <a class="home carry" href="index.html">← 00 Home</a>
   <!-- Site version: bump it with every change to the site that viewers will see (features, layout, help text),
        e.g. 2.3 -> 2.4; data-only weekly updates don't change it. -->
-  <p class="version">Version 4.34</p>
+  <p class="version">Version 4.35</p>
   <h1>How to use this site</h1>
   <p class="sub">A research tool for comparing NCAA women's volleyball programs (Division I, II, and III) for a
     player choosing where to play, out of high school or from another college: volleyball strength, setters and other positions, coaching staff, academics and majors,
@@ -170,19 +170,22 @@
       <ul>
     <li><b>Researched schools</b> opens a page showing how many schools and conferences have a full report.</li>
     <li><b>Outgoing starters</b>: the links after it (Setters, OH, OPP, MB, L/DS) each open a list of researched
-      Division I programs losing a starter after this season: one in her last season (graduate students, redshirt
+      Division I and Division II programs losing a starter after this season, Division I first, then Division II
+      (the <b>Division</b> filter shows one): one in her last season (graduate students, redshirt
       seniors, and 5th-year players), then programs whose starter is a senior who may come back for a 5th year. The
       buttons at the top switch between Setters, Outside hitters, Opposites, Middle blockers, and Liberos / DS.
       Setters: the main setter (the most assists), plus two-setter (6-2) teams losing one of the two. Outside hitters
       and middle blockers count two starters; opposites and liberos one.
       Starters are the top players by kills (outside hitters, opposites), sets played (middle blockers), or digs
-      (liberos / DS). Filter by conference or Massey rank; the <b>05 ↗</b> link opens the conference report at that
+      (liberos / DS). Filter by division, conference, or Massey rank (within each division); the <b>05 ↗</b> link opens the conference report at that
       school's card in section 05, showing that position for the visit without changing your settings.
       Each Last season player carries a tag saying how sure that is: <b>Confirmed</b> (four earlier college seasons
       found, or her school says fifth year), <b>Likely</b>, <b>Unclear</b> (not enough online), or <b>Doubtful</b>
       (something says she has a season left). The tag links to her entry in the <b>References</b> at the bottom of the
       page: the years she was on a college roster, quotes from her bio, and links to each roster and her bio. This
-      assumes the 5-in-5 rule (five seasons in five years); waivers don't show online. On every page, each senior who may return is checked the other way, for a 5th year left: <b>Year left</b>, <b>Likely year left</b>,
+      assumes the 5-in-5 rule (five seasons in five years); waivers don't show online. Division II players have no
+      tags yet: their sections follow the roster class alone. Division II also moved to five years (age-based) from
+      2026-27, so a D2 senior may come back too, though many graduate in four. On every page, each senior who may return is checked the other way, for a 5th year left: <b>Year left</b>, <b>Likely year left</b>,
       <b>Unclear</b>, or <b>Probably done</b> (this is already her 5th season), with her own entry under
       <b>References: Seniors who may return</b>. Where the <b>D1 WVB 5 For 5 Tracker</b> (a public Google Sheet, updated daily, that tracks every
       D1 senior and grad) is definite (no eligibility remaining, returning, retiring, or redshirted earlier), its word sets
@@ -344,7 +347,7 @@
   <p class="foot">Questions or a school you'd like added: send your saved list (Edit settings → Saved schools →
     Edit list… → Copy) to whoever shared this site with you.</p>
 </div>
-<script src="compare.js?v=34c1f530"></script>
+<script src="compare.js?v=34d9ef21"></script>
 <script>
 // links back carry the viewer's settings, as on every other page
 (function(){

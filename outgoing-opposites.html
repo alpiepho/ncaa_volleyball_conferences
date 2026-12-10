@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- D1 programs losing a starter at one position (OUTGOING_POSITIONS.md). Source: tools/site/outgoing.html;
+<!-- D1 and D2 programs losing a starter at one position (OUTGOING_POSITIONS.md). Source: tools/site/outgoing.html;
      tools/build_site.py writes one page per position (Compare.OUTGOING_PAGES), filling OPP and Outgoing Opposites.
      The lists come from Compare.outgoingPlayers (compare.js) over data/schools.js, so they follow each weekly
      update; tools/outgoing_positions.py prints the same lists. Linked from the index intro and help.html. -->
@@ -128,6 +128,17 @@
   .tag.v-Probably-done{ color:var(--ok); background:var(--ok-soft); }
   .tag.v-Likely-year-left{ color:var(--final); background:var(--final-soft); }
   .tag.v-Year-left{ color:var(--final); background:var(--final-soft); outline:1px solid var(--final); }
+  /* one section per division (Part H) */
+  h2.divh{ font-size:23px; margin:46px 0 2px; padding-bottom:4px; border-bottom:2px solid var(--grid); }
+  .jumps{ margin:0 0 10px; font-size:14px; }
+  .jumps a{ font-weight:600; text-decoration:none; }
+  .jumps a:hover{ text-decoration:underline; }
+  .tile .portal{ color:var(--text-muted); font-size:12px; margin-top:4px; }
+  /* transfer portal tags (personal builds only: data/portal.js; Part I) */
+  .portal-mark{ font:700 10.5px/1.4 "Work Sans",sans-serif; color:var(--final); text-decoration:none; border:1px solid currentColor;
+                border-radius:999px; padding:0 6px; margin-left:4px; white-space:nowrap; vertical-align:1px; }
+  .portal-mark.commit{ color:var(--ok); }
+  .portal-mark.wd{ color:var(--text-muted); font-weight:600; }
   .refs h2 + .note{ margin-top:0; }
   .refs ol + h2{ margin-top:30px; }
   .refs{ margin-top:40px; border-top:1px solid var(--grid); }
@@ -172,10 +183,12 @@
   <p class="sub" id="sub"></p>
   <p class="updated" id="updated"></p>
 
+  <p class="jumps" id="jumps"></p>
   <div class="tiles" id="tiles"></div>
 
   <div class="filters" role="group" aria-label="Filters">
-    <label>Conference <select id="f-conf"><option value="">All D1 conferences</option></select></label>
+    <label>Division <select id="f-div"><option value="">Both</option><option value="D1">Division I</option><option value="D2">Division II</option></select></label>
+    <label>Conference <select id="f-conf"><option value="">All conferences</option></select></label>
     <label>Massey rank from <input id="f-from" type="number" min="1" inputmode="numeric" placeholder="1"></label>
     <label>to <input id="f-to" type="number" min="1" inputmode="numeric" placeholder="any"></label>
     <button type="button" id="f-clear">Clear</button>
@@ -191,15 +204,21 @@
   <p class="foot" id="foot"></p>
 </div>
 
-<script src="data/schools.js?v=1e67b44c"></script>
+<script src="data/schools.js?v=0304c88d"></script>
 <script src="data/eligibility.js?v=27bd0a9d"></script>
-<script src="compare.js?v=34c1f530"></script>
+<script src="data/portal.js?v=dcdaa9a6"></script>
+<script src="compare.js?v=34d9ef21"></script>
 <script>
 (function(){
 "use strict";
 var CODE = "OPP";
 var D = window.SITE_DATA, C = window.Compare, settings = C.load();
-var DIV = "D1", O = C.outgoingPlayers(DIV, CODE), TARGET = C.targetYear();
+var TARGET = C.targetYear();
+// one part per division (OUTGOING_POSITIONS.md Part H): D1 first, then D2; a division with no researched programs is left out
+var DIVS = [{div: "D1", name: "Division I"}, {div: "D2", name: "Division II"}].map(function(v){
+  v.O = C.outgoingPlayers(v.div, CODE); v.withData = v.O.schools - v.O.noData.length; v.id = v.div; return v;
+}).filter(function(v){ return v.O.schools; });
+
 var SETTER = CODE === "S", SPEC = SETTER ? null : C.positionSpec(CODE);
 var PLURAL = SETTER ? "Setters" : SPEC.plural, ONE = SETTER ? "setter" : SPEC.one;
 var TWO = !SETTER && SPEC.starters > 1;
@@ -226,15 +245,17 @@ var nav = document.getElementById("posnav");
 });
 
 var sub = document.getElementById("sub");
-sub.textContent = SETTER
-  ? "Division I programs whose main setter, the one with the most assists, is in her last season, so the starting " +
+sub.textContent = (SETTER
+  ? "Division I and II programs whose main setter, the one with the most assists, is in her last season, so the starting " +
     "setter job opens next season. Seniors who may return and two-setter teams losing one half are listed apart."
-  : "Division I programs where a starting " + ONE + " is in her last season, so a spot opens next season. Starters " +
+  : "Division I and II programs where a starting " + ONE + " is in her last season, so a spot opens next season. Starters " +
     "are the top " + (TWO ? SPEC.starters + " " + PLURAL.toLowerCase() : ONE) + " by " +
     (C.OUTGOING_STARTER_SORT[CODE] === "sp" ? "sets played" : SPEC.statLabel.toLowerCase()) +
-    ". Programs whose starter is a senior who may return are listed apart.";
+    ". Programs whose starter is a senior who may return are listed apart.") +
+  " Division II uses the roster class alone: the 5 For 5 Tracker covers Division I only.";
 
-var GROUPS = SETTER ? [
+function groupsFor(v){
+  var G = SETTER ? [
   {key: "final", title: "Last season", tile: "Main setter in her last season",
    note: "Graduate students, redshirt seniors, and 5th-year players: eligibility is used up after this season. " +
          "Also anyone the 5 For 5 Tracker says has no eligibility remaining or isn't returning."},
@@ -254,10 +275,20 @@ var GROUPS = SETTER ? [
          "played five seasons can come back as a graduate student; rosters don't say which will. Worth asking the coaches. " +
          "A graduate student the 5 For 5 Tracker says is returning or transferring is listed here too."}
 ];
-var withData = O.schools - O.noData.length;
+  if (v.div === "D2") G.forEach(function(g){
+    if (g.key === "final") g.note = "Graduate students, redshirt seniors, and 5th-year players, as each roster lists them: eligibility is used up after this season.";
+    if (g.key === "senior") g.note = (SETTER ? "The main setter is a senior. " : "No starter in her last season, but " + (TWO ? "a starter is" : "the starter is") + " a senior. ") +
+      "From 2026-27 Division II also gives five years (age-based, like Division I), so a senior may come back for a 5th year, " +
+      "though many Division II players graduate in four and move on. A likely opening; worth asking the coaches.";
+  });
+  G.forEach(function(g){ g.id = v.div === "D1" ? g.key : "d2-" + g.key; g.tile = v.name + " · " + g.tile; });
+  return G;
+}
+DIVS.forEach(function(v){ v.groups = groupsFor(v); });
+
 
 // dates: stats per conference, Massey snapshot
-var stats = Object.keys(D.conferences).filter(function(k){ return D.conferences[k].division === DIV; })
+var stats = Object.keys(D.conferences).filter(function(k){ return DIVS.some(function(v){ return v.div === D.conferences[k].division; }); })
   .map(function(k){ return D.conferences[k].statsDate; }).filter(Boolean).sort();
 var u = document.getElementById("updated");
 u.appendChild(document.createTextNode("Classes and stats from the rosters and stats pages of "));
@@ -265,23 +296,32 @@ u.appendChild(el("b", null, niceDate(stats[stats.length - 1])));
 if (stats.length && stats[0] !== stats[stats.length - 1]) u.appendChild(document.createTextNode(" (some conferences " + niceDate(stats[0]) + ")"));
 u.appendChild(document.createTextNode(" · Massey ranks from " + niceDate(D.meta.masseyPulled) + "."));
 
-// tiles: jump to each group
-var tiles = document.getElementById("tiles");
-var tileList = GROUPS.map(function(g){ return [g.tile, O[g.key].length, "#" + g.key]; });
-tileList.forEach(function(x){
-  var t = el(x[2] ? "a" : "div", "tile"); if (x[2]) t.href = x[2];
-  t.appendChild(el("div", "label", x[0]));
-  t.appendChild(el("div", "big", String(x[1])));
-  t.appendChild(el("div", "of", "of " + withData + " " + DIV + " programs with " + (SETTER ? "setter stats" : PLURAL.toLowerCase() + " on the roster")));
-  tiles.appendChild(t);
+// jump line and tiles: one tile per division and group
+var jumps = document.getElementById("jumps");
+if (DIVS.length > 1) DIVS.forEach(function(v, i){
+  if (i) jumps.appendChild(document.createTextNode(" · "));
+  var a = el("a", null, v.name); a.href = "#" + v.id; jumps.appendChild(a);
 });
+var tiles = document.getElementById("tiles");
+DIVS.forEach(function(v){ v.groups.forEach(function(g){
+  var t = el("a", "tile"); t.href = "#" + g.id;
+  t.appendChild(el("div", "label", g.tile));
+  t.appendChild(el("div", "big", String(v.O[g.key].length)));
+  t.appendChild(el("div", "of", "of " + v.withData + " " + v.div + " programs with " + (SETTER ? "setter stats" : PLURAL.toLowerCase() + " on the roster")));
+  g.tileEl = t;
+  tiles.appendChild(t);
+}); });
 
-// conference filter: the D1 conferences that appear in any group
-var confs = {};
-GROUPS.forEach(function(g){ O[g.key].forEach(function(x){ confs[x.school.confSlug] = D.conferences[x.school.confSlug]; }); });
+// conference filter: the conferences that appear in any group, a group per division
 var sel = document.getElementById("f-conf");
-Object.keys(confs).sort(function(a, b){ return (confs[a].indexTitle || confs[a].title).localeCompare(confs[b].indexTitle || confs[b].title); })
-  .forEach(function(k){ var o = el("option", null, confs[k].indexTitle || confs[k].title); o.value = k; sel.appendChild(o); });
+DIVS.forEach(function(v){
+  var confs = {};
+  v.groups.forEach(function(g){ v.O[g.key].forEach(function(x){ confs[x.school.confSlug] = D.conferences[x.school.confSlug]; }); });
+  var og = el("optgroup"); og.label = v.name;
+  Object.keys(confs).sort(function(a, b){ return (confs[a].indexTitle || confs[a].title).localeCompare(confs[b].indexTitle || confs[b].title); })
+    .forEach(function(k){ var o = el("option", null, confs[k].indexTitle || confs[k].title); o.value = k; og.appendChild(o); });
+  if (og.children.length) sel.appendChild(og);
+});
 
 function nameOf(x){ return x.name || "(name not stored)"; }
 // Last season evidence: data/eligibility.js (tools/eligibility.py), keyed "<school id>#<jersey>"
@@ -312,11 +352,18 @@ function evidenceTag(r, p, quiet){
   a.href = "#" + refId(r.id, p); a.title = e.why + " (evidence below)";
   return a;
 }
-function setterLine(x, final){
+// "in portal" / "committed to X" / "withdrew from portal" (compare.js portalMark; personal builds only, Part I)
+function portalTag(box, r, p){
+  var m = C.portalMark(r.id, p && p.name);
+  if (m) box.appendChild(m);
+  return !!m;
+}
+function setterLine(x, final, r){
   var d = el("div", "setter");
   d.appendChild(el("b", null, nameOf(x)));
   d.appendChild(el("span", "m", " #" + x.jersey + " · " + x.cls + (x.height ? " · " + x.height : "")));
   if (final) d.appendChild(el("span", "tag final", "last season"));
+  portalTag(d, r, x);
   return d;
 }
 // her section's tag: the 5 For 5 Tracker's word decides over the class (Part G; compare.js lastSeason / mayReturn)
@@ -326,34 +373,45 @@ function leaveTag(p){
   return null;
 }
 // a starter at the other positions: name, class, height, then the position's numbers (panel 05's)
-function starterBlock(p){
+function starterBlock(p, r){
   var box = el("div");
   var d = el("div", "setter");
   d.appendChild(el("b", null, nameOf(p)));
   d.appendChild(el("span", "m", " #" + p.jersey + " · " + [p.pos, p.cls, p.height].filter(Boolean).join(" · ")));
   var t = leaveTag(p); if (t) d.appendChild(t);
+  portalTag(d, r, p);
   box.appendChild(d);
   box.appendChild(el("div", "m others", fmtNum(C.playerStat(p, SPEC.sort)) + " " + SPEC.statLabel.toLowerCase() + " · " + p.sp + " sets · " +
     C.positionLine(p, CODE).join(" · ")));
   return box;
 }
 
+// a program counts once per group: any of its listed starters (setters: the main setter) in the portal or committed
+function countPortal(g, r, players){
+  var st = players.map(function(p){ return C.portalStatus(r.id, p && p.name); }).filter(Boolean);
+  if (st.some(function(m){ return m.s === "Commit"; })) g.committed++;
+  else if (st.some(function(m){ return m.s === "Portal"; })) g.inPortal++;
+}
 var host = document.getElementById("groups");
 if (!SETTER) host.className = "wide";
-var rowsBy = {};
-GROUPS.forEach(function(g){
-  var h = el("h2"); h.id = g.key; h.appendChild(document.createTextNode(g.title + " "));
+DIVS.forEach(function(v){
+var O = v.O, sec = el("section"); sec.id = v.id; host.appendChild(sec);
+if (DIVS.length > 1) sec.appendChild(el("h2", "divh", v.name));
+v.groups.forEach(function(g){
+  var host = sec;
+  var h = el("h2"); h.id = g.id; h.appendChild(document.createTextNode(g.title + " "));
   var n = el("span", "n"); h.appendChild(n); g.count = n;
   host.appendChild(h);
   host.appendChild(el("p", "note", g.note));
   var list = O[g.key];
-  if (!list.length){ host.appendChild(el("p", "empty", "None.")); rowsBy[g.key] = []; return; }
+  g.inPortal = 0; g.committed = 0;
+  if (!list.length){ host.appendChild(el("p", "empty", "None.")); g.rows = []; return; }
   var wrap = el("div", "table-scroll"), tb = el("table"), body = el("tbody");
   var head = el("tr", "head");
   ["Massey", "School", SETTER ? "Main setter" : (TWO ? "Starters" : "Starter"), "Other " + PLURAL.toLowerCase(), "Report"]
     .forEach(function(t){ head.appendChild(el("th", null, t)); });
   body.appendChild(head);
-  rowsBy[g.key] = list.map(function(x){
+  g.rows = list.map(function(x){
     var r = x.school, tr = el("tr", r.masseyName === BASE ? "current" : null);
     tr.id = "row-" + r.id;
     tr.appendChild(el("td", "num", r.natRank == null ? "—" : String(r.natRank)));
@@ -365,15 +423,17 @@ GROUPS.forEach(function(g){
     tr.appendChild(sc);
     var ms = el("td");
     if (SETTER){
-      var sl = setterLine(x.main, C.lastSeason(x.main));
-      if (g.key === "final") sl.appendChild(evidenceTag(r, x.main));
+      var sl = setterLine(x.main, C.lastSeason(x.main), r);
+      if (g.key === "final") sl.appendChild(evidenceTag(r, x.main, v.div !== "D1"));
       if (g.key === "senior") sl.appendChild(evidenceTag(r, x.main, true));
+      countPortal(g, r, [x.main]);
       ms.appendChild(sl);
       ms.appendChild(el("div", "m others", x.main.assists + " assists" + (x.share != null ? " · " + Math.round(100 * x.share) + "% of the setters' total" : "")));
     } else {
+      countPortal(g, r, x.starters);
       x.starters.forEach(function(p){
-        var b = starterBlock(p);
-        if (g.key === "final" && C.lastSeason(p)) b.firstChild.appendChild(evidenceTag(r, p));
+        var b = starterBlock(p, r);
+        if (g.key === "final" && C.lastSeason(p)) b.firstChild.appendChild(evidenceTag(r, p, v.div !== "D1"));
         if (g.key === "senior" && C.mayReturn(p)) b.firstChild.appendChild(evidenceTag(r, p, true));
         ms.appendChild(b);
       });
@@ -389,7 +449,8 @@ GROUPS.forEach(function(g){
       else d.appendChild(el("span", "m", o.cls + " · " + (o.sp == null ? "no stats yet" : fmtNum(C.playerStat(o, SPEC.sort)) + " " +
         SPEC.statLabel.toLowerCase() + ", " + o.sp + " sets")));
       if (C.lastSeason(o)) d.appendChild(el("span", "tag final", "last season"));
-      if (SETTER && g.key === "partner" && o === x.partner) d.appendChild(evidenceTag(r, o));
+      if (SETTER && g.key === "partner" && o === x.partner) d.appendChild(evidenceTag(r, o, v.div !== "D1"));
+      portalTag(d, r, o);
       ot.appendChild(d);
     });
     tr.appendChild(ot);
@@ -401,28 +462,38 @@ GROUPS.forEach(function(g){
     return {tr: tr, r: r};
   });
   tb.appendChild(body); wrap.appendChild(tb); host.appendChild(wrap);
+  if (g.inPortal || g.committed) g.tileEl.appendChild(el("div", "portal",
+    [g.inPortal && g.inPortal + " in portal", g.committed && g.committed + " committed"].filter(Boolean).join(" · ")));
+});
 });
 
 // filters: nothing stored
-var fFrom = document.getElementById("f-from"), fTo = document.getElementById("f-to");
+var fFrom = document.getElementById("f-from"), fTo = document.getElementById("f-to"), fDiv = document.getElementById("f-div");
+if (DIVS.length < 2) fDiv.parentNode.hidden = true;
 function apply(){
-  var conf = sel.value, from = parseInt(fFrom.value, 10) || 1, to = parseInt(fTo.value, 10) || Infinity;
+  var conf = sel.value, div = fDiv.value, from = parseInt(fFrom.value, 10) || 1, to = parseInt(fTo.value, 10) || Infinity;
   var shown = 0, all = 0;
-  GROUPS.forEach(function(g){
-    var n = 0;
-    rowsBy[g.key].forEach(function(x){
-      var rank = x.r.natRank == null ? Infinity : x.r.natRank;
-      var ok = (!conf || x.r.confSlug === conf) && rank >= from && rank <= to;
-      x.tr.style.display = ok ? "" : "none";
-      if (ok) n++;
+  DIVS.forEach(function(v){
+    var on = !div || div === v.div;
+    document.getElementById(v.id).style.display = on ? "" : "none";
+    v.groups.forEach(function(g){
+      g.tileEl.style.display = on ? "" : "none";
+      var n = 0;
+      g.rows.forEach(function(x){
+        var rank = x.r.natRank == null ? Infinity : x.r.natRank;   // Massey rank within the division
+        var ok = on && (!conf || x.r.confSlug === conf) && rank >= from && rank <= to;
+        x.tr.style.display = ok ? "" : "none";
+        if (ok) n++;
+      });
+      var total = v.O[g.key].length;
+      g.count.textContent = "(" + (n === total ? n : n + " of " + total) + ")";
+      if (on){ shown += n; all += total; }
     });
-    g.count.textContent = "(" + (n === O[g.key].length ? n : n + " of " + O[g.key].length) + ")";
-    shown += n; all += O[g.key].length;
   });
   document.getElementById("shown").textContent = shown === all ? all + " programs" : "Showing " + shown + " of " + all;
 }
-[sel, fFrom, fTo].forEach(function(e){ e.addEventListener("input", apply); e.addEventListener("change", apply); });
-document.getElementById("f-clear").addEventListener("click", function(){ sel.value = ""; fFrom.value = ""; fTo.value = ""; apply(); });
+[sel, fDiv, fFrom, fTo].forEach(function(e){ e.addEventListener("input", apply); e.addEventListener("change", apply); });
+document.getElementById("f-clear").addEventListener("click", function(){ sel.value = ""; fDiv.value = ""; fFrom.value = ""; fTo.value = ""; apply(); });
 apply();
 
 // key to the markers: only the ones this page can show
@@ -443,7 +514,7 @@ apply();
   REFS.forEach(function(e){ shown[e.verdict + "|" + (e.group || "final")] = true; });
   function has(v, g){ return shown[v + "|" + g]; }
   section("Class", [
-    ["tag final", "last season", "Listed as a graduate student, redshirt senior, or 5th-year player, or the 5 For 5 Tracker says she has no eligibility remaining or isn't returning (its word decides over the class)."],
+    ["tag final", "last season", "Listed as a graduate student, redshirt senior, or 5th-year player, or (Division I) the 5 For 5 Tracker says she has no eligibility remaining or isn't returning (its word decides over the class)."],
     !SETTER && ["tag sr", "senior", "Listed as a senior: she may be done, or may come back for a 5th year."],
     !SETTER && document.querySelector("#groups .tag.sr") && Array.prototype.some.call(document.querySelectorAll("#groups .tag.sr"), function(t){ return t.textContent === "may return"; }) &&
       ["tag sr", "may return", "Listed as a graduate student or 5th-year player, but the 5 For 5 Tracker says she's returning, transferring, or redshirted earlier: she has a season left."],
@@ -463,6 +534,13 @@ apply();
     ["tag v v-Unclear", "Unclear", "Not enough online to say."],
     has("Probably done", "senior") && ["tag v v-Probably-done", "Probably done", "This is already her 5th season (a redshirt year or an earlier school counts), or her own page says fifth year, redshirt senior, or graduate student."]
   ] : []);
+  var pm = document.querySelectorAll("#groups .portal-mark");
+  function pmHas(cls){ return Array.prototype.some.call(pm, function(a){ return cls ? a.classList.contains(cls) : !a.classList.contains("commit") && !a.classList.contains("wd"); }); }
+  if (pm.length) section("Transfer portal (your own portal pages; not on the public site)", [
+    pmHas(null) && ["portal-mark", "in portal", "She's in the transfer portal: leaving this program either way (a senior in the portal plans to use her 5th year elsewhere)."],
+    pmHas("commit") && ["portal-mark commit", "committed to …", "She's committed to another school through the portal."],
+    pmHas("wd") && ["portal-mark wd", "withdrew from portal", "She entered the portal and withdrew (Volleyball On SI)."]
+  ]);
   if (TRACKER && REFS.some(function(e){ return e.by === "sheet"; })) section("Source", [
     ["tag v v-Confirmed", "tag", "Where the " + TRACKER.title + " (a public Google Sheet, updated daily) says a player has no eligibility remaining, is returning, is retiring, or redshirted earlier, its word sets the tag; her school's rosters and bio decide only when the sheet says TBA or doesn't list her. Both are in her References entry."]
   ]);
@@ -570,18 +648,20 @@ function yearsLine(e){
   return parts.join(" · ") || "—";
 }
 
-// programs with no player at this position, worded as panel 05 words them
-var names = O.noData.map(function(id){ return D.researched[id].name; }).sort(function(a, b){ return a.localeCompare(b); });
-if (names.length){
+// programs with no player at this position, worded as panel 05 words them, per division
+DIVS.forEach(function(v){
+  var names = v.O.noData.map(function(id){ return D.researched[id].name; }).sort(function(a, b){ return a.localeCompare(b); });
+  if (!names.length) return;
   var nd = document.getElementById("nodata"); nd.hidden = false;
-  nd.appendChild(el("b", null, (SETTER ? "No assist data" : "No " + PLURAL.toLowerCase() + " on the current roster") + " (" + names.length + "): "));
+  if (nd.childNodes.length) nd.appendChild(el("br"));
+  nd.appendChild(el("b", null, (DIVS.length > 1 ? v.name + ", " : "") + (SETTER ? "no assist data" : "no " + PLURAL.toLowerCase() + " on the current roster") + " (" + names.length + "): "));
   nd.appendChild(document.createTextNode(names.join(", ") + (SETTER ? "." : ". Not listed above; their rosters may list the position under another name.")));
-}
+});
 
 document.getElementById("foot").textContent = (SETTER
   ? "The main setter is the roster setter with the most assists this season, the same one the reports' 5-1 / 6-2 note names. "
   : "Players listed under two positions on a roster count at each, as in the reports' panel 05. ") +
-  "Classes are as each roster lists them. " + O.schools + " researched " + DIV + " programs. The 05 link opens the " +
+  "Classes are as each roster lists them. " + DIVS.map(function(v){ return v.O.schools + " researched " + v.div; }).join(" and ") + " programs. The 05 link opens the " +
   "conference report showing " + PLURAL.toLowerCase() + " for that visit; your position setting doesn't change. Rosters for " +
   TARGET + " aren't out yet: a transfer or recruit may already be lined up.";
 })();

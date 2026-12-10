@@ -1872,7 +1872,30 @@
     return name || (bits[0] || "Filtered list").slice(0, SAVED_NAME_MAX);
   }
 
+  // ---- transfer portal tags (PORTAL_PLAN.md; OUTGOING_POSITIONS.md Part I) ----
+  // data/portal.js (window.SITE_PORTAL: researched id -> {name key: {s, to, d, n}}) exists only in a personal build;
+  // without it every lookup is null and no page shows a tag. The reports' panel 05 and the outgoing pages share these.
+  function portalKey(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function portalStatus(schoolId, name){
+    var P = root.SITE_PORTAL;
+    return (P && name && (P[schoolId] || {})[portalKey(name)]) || null;
+  }
+  function portalLabel(m){
+    return m.s === "Commit" ? "committed to " + m.to : m.s === "Withdrawn" ? "withdrew from portal" : "in portal";
+  }
+  // the tag: a link to the portal's All page (pages at the site root), the posted date on hover
+  function portalMark(schoolId, name){
+    var m = portalStatus(schoolId, name);
+    if (!m || typeof document === "undefined") return null;
+    var a = document.createElement("a"); a.href = "portal/all.html"; a.target = "_blank"; a.rel = "noopener";
+    a.className = "portal-mark" + (m.s === "Commit" ? " commit" : m.s === "Withdrawn" ? " wd" : "");
+    a.textContent = portalLabel(m);
+    a.title = "Transfer portal" + (m.d ? ", posted " + m.d : "") + " (personal portal pages)";
+    return a;
+  }
+
   root.Compare = {
+    portalKey: portalKey, portalStatus: portalStatus, portalLabel: portalLabel, portalMark: portalMark,
     KEY: KEY, POSITIONS: POSITIONS, DEFAULTS: DEFAULTS, ALIASES: ALIASES, STATE_NAMES: STATE_NAMES,
     blank: blank, clean: clean, load: load, save: save, reset: reset,
     fromHash: fromHash, hashFor: hashFor, withSettings: withSettings,

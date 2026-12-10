@@ -635,11 +635,11 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=1e67b44c"></script>
+<script src="data/schools.js?v=0304c88d"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
-<script src="data/portal.js?v=2b2031d1"></script>
-<script src="compare.js?v=34c1f530"></script>
+<script src="data/portal.js?v=dcdaa9a6"></script>
+<script src="compare.js?v=34d9ef21"></script>
 <script>
 (function(){
   "use strict";
@@ -650,7 +650,7 @@
   // the viewer's settings (compare.js). Source: tools/site/report_template.html.
   var C = window.Compare, D = window.SITE_DATA;
   // transfer portal marks for panel 05 (data/portal.js, written only by a personal build; PORTAL_PLAN.md)
-  var PORTAL = window.SITE_PORTAL || null, PORTAL_IN = window.SITE_PORTAL_IN || null;
+  var PORTAL_IN = window.SITE_PORTAL_IN || null;
   // "Committed here (portal): Name (S) from School; ...": players committed to this school, at the foot of its 05 card
   function portalIncoming(s){
     var list = PORTAL_IN && PORTAL_IN[s.id];
@@ -664,16 +664,7 @@
     }).join("; ")));
     return d;
   }
-  function portalKey(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
-  function portalMark(s, name){
-    var m = PORTAL && name && (PORTAL[s.id] || {})[portalKey(name)];
-    if (!m) return null;
-    var a = document.createElement("a"); a.href = "portal/all.html"; a.target = "_blank"; a.rel = "noopener";
-    a.className = "portal-mark" + (m.s === "Commit" ? " commit" : m.s === "Withdrawn" ? " wd" : "");
-    a.textContent = m.s === "Commit" ? "committed to " + m.to : m.s === "Withdrawn" ? "withdrew from portal" : "in portal";
-    a.title = "Transfer portal" + (m.d ? ", posted " + m.d : "") + " (personal portal pages)";
-    return a;
-  }
+  function portalMark(s, name){ return C.portalMark(s.id, name); }   // compare.js (shared with the outgoing pages)
   var SLUG = "gmac";
   // "saved": the saved-schools report (SAVE_SCHOOLS.md) — rows come from the saved list in this
   // browser, each school with its own conference, instead of one conference's members
