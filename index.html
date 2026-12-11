@@ -1038,6 +1038,8 @@
       <span class="what">51 marked known, and 204 more from Colorado</span></li>
     <li><a href="coaching.html">Coaching changes</a>
       <span class="what">7 new head coaches, 22 open jobs (D1, updated Dec 11)</span></li>
+    <li><a id="spring-link" href="spring.html">Spring start dates</a>
+      <span class="what">when classes start after fall at each researched D1 and D2 school</span></li>
     <li><a id="help-list-link" href="help.html">How to use this site</a>
       <span class="what">settings, reports, maps, saving schools</span></li>
     <li><a id="sitemap-link" href="sitemap.html">Site map</a>
@@ -1066,8 +1068,8 @@
 </div>
 </main>
 
-<script src="data/schools.js?v=585ee40e"></script>
-<script src="compare.js?v=e74610c2"></script>
+<script src="data/schools.js?v=d8b3816b"></script>
+<script src="compare.js?v=a0a897c5"></script>
 <script src="data/places.js?v=9f2e48c7"></script>
 <script>
 (function(){
@@ -2152,6 +2154,7 @@ C.onSavedChange(function(list){ saved = list; refreshSaved(); measureHeader(); }
 $("researched-link").href = carry("researched.html");
 $("help-link").href = carry("help.html");
 $("help-list-link").href = carry("help.html");
+$("spring-link").href = carry("spring.html");
 $("sitemap-link").href = carry("sitemap.html");
 // every position's outgoing page, on the "Outgoing starters" line (OUTGOING_POSITIONS.md)
 ["S", "OH", "OPP", "MB", "L"].forEach(function(code){

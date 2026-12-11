@@ -632,11 +632,11 @@
 
 <div class="tt" id="tooltip" role="tooltip"></div>
 
-<script src="data/schools.js?v=585ee40e"></script>
+<script src="data/schools.js?v=d8b3816b"></script>
 <script src="data/history.js"></script>
 <script src="data/flights.js?v=82ec6877"></script>
 <script src="data/portal.js?v=363bdc2d"></script>
-<script src="compare.js?v=e74610c2"></script>
+<script src="compare.js?v=a0a897c5"></script>
 <script>
 (function(){
   "use strict";
@@ -1686,7 +1686,7 @@
     if (cp){
       var calRow = kv("Calendar", ""), calV = calRow.lastChild;
       if (cp.note) calV.title = cp.note;
-      var calText = [cp.system, cp.finals, cp.janTerm, cp.next].filter(Boolean).join(" · ");
+      var calText = [cp.system, cp.finals, cp.janTerm, cp.next, cp.spring].filter(Boolean).join(" · ");
       if (cp.muted) { calV.className += " gear-none"; calV.textContent = calText; }
       else if (cp.url){ var ca = document.createElement("a"); ca.className = "srclink"; ca.href = cp.url;
         ca.target = "_blank"; ca.rel = "noopener noreferrer"; ca.textContent = calText; calV.appendChild(ca); }

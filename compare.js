@@ -857,7 +857,7 @@
   function calendarParts(cal, calsys) {
     var sys = (cal && cal.system) || calsys;
     if (!sys && !cal) return null;
-    var out = { system: CALSYS_TEXT[sys] || (sys ? sys : "Calendar"), finals: null, janTerm: null, next: null,
+    var out = { system: CALSYS_TEXT[sys] || (sys ? sys : "Calendar"), finals: null, janTerm: null, next: null, spring: null,
                 url: cal ? cal.source || null : null, muted: true, note: cal ? cal.note || null : null };
     if (!cal) { out.system += " (IPEDS)"; return out; }
     if (cal.fallFinals) out.finals = "fall finals " + calRange(cal.fallFinals[0], cal.fallFinals[1]);
@@ -866,13 +866,15 @@
       if (sys === "semester" || sys === "4-1-4") out.system = "Semesters";
     }
     if (cal.next && cal.next.begins) out.next = cal.next.term.toLowerCase() + " begins " + calDay(cal.next.begins);
-    out.muted = !(out.finals || out.next || out.janTerm);
+    // quarter / term schools: the spring quarter too, when the next term is winter (SPRING_START_DATES.md)
+    if (cal.spring && cal.spring.begins) out.spring = cal.spring.term.toLowerCase() + " " + calDay(cal.spring.begins);
+    out.muted = !(out.finals || out.next || out.janTerm || out.spring);
     return out;
   }
   // one line: "Semesters · fall finals Dec 14-18 · spring semester begins Jan 11"
   function calendarText(cal, calsys) {
     var p = calendarParts(cal, calsys);
-    return p ? [p.system, p.finals, p.janTerm, p.next].filter(Boolean).join(" · ") : null;
+    return p ? [p.system, p.finals, p.janTerm, p.next, p.spring].filter(Boolean).join(" · ") : null;
   }
 
   // ------------------------------------------------------------ study coffee (COFFEE.md)
