@@ -1121,11 +1121,14 @@
       return "New head coach " + c["in"] + (hired ? " (" + hired + ")" : "") + (out ? "; replaced " + out : "") + note;
     return "Head coach job open" + (out ? ": " + out : "") + note;
   }
-  // mark a school name element: orange highlight (theme.js styles .coach-chg; Edit settings turns it off), hover text
+  // a new head coach for next season: hired, or an interim named (coaching.py is_new); the rest are open jobs
+  function coachNew(c) { return !!c && (c.status === "hired" || /interim/i.test(c.note || "")); }
+  // mark a school name element: yellow for a new or interim coach (theme.js .coach-new), orange for an open job
+  // (.coach-chg); Edit settings turns both off; hover text
   function markCoach(el, m) {
     var c = coachChange(m);
     if (!c || !el) return el;
-    el.classList.add("coach-chg");
+    el.classList.add(coachNew(c) ? "coach-new" : "coach-chg");
     el.title = (el.title ? el.title + "\n" : "") + coachText(c);
     return el;
   }
@@ -1937,7 +1940,7 @@
     storageAvailable: function () { if (storageOk === null) storage(); return storageOk; },
     matchMajors: matchMajors, activeMajors: activeMajors,
     team: team, schoolRecord: schoolRecord,
-    coachChange: coachChange, coachText: coachText, coachDate: coachDate, markCoach: markCoach,
+    coachChange: coachChange, coachText: coachText, coachDate: coachDate, coachNew: coachNew, markCoach: markCoach,
     resolveCost: resolveCost, costFlag: costFlag, programsFor: programsFor, programLines: programLines,
     climateTemps: climateTemps, climateSky: climateSky, climateWhere: climateWhere,
     climateUrl: climateUrl,

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=dd1d1b73"></script>
+<head><script src="theme.js?v=5d44d082"></script>
 <meta charset="UTF-8">
 <title>Researched Schools</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -116,8 +116,8 @@
     (or on a map) and send the list from <b>Edit settings → Saved schools → Edit list… → Copy</b>.</p>
 </div>
 
-<script src="data/schools.js?v=ae5877f8"></script>
-<script src="compare.js?v=6c3aa3a9"></script>
+<script src="data/schools.js?v=c11e4517"></script>
+<script src="compare.js?v=e74610c2"></script>
 <script>
 (function(){
 "use strict";
@@ -203,8 +203,10 @@ DIVS.forEach(function(d){
     var tr = el("tr"), size = confsAll[d][c.masseyConf] || c.schools.length;
     var td = el("td"); td.appendChild(el("b", null, c.indexTitle || c.title));
     if (c.stage === "no-niche") td.appendChild(el("span", "stage", " · Niche grades to come"));
-    var names = c.schools.map(function(id){ return D.researched[id].name; }).sort(function(a, b){ return a.localeCompare(b); });
-    td.appendChild(el("span", "schools", names.join(" · ")));
+    var rs = c.schools.map(function(id){ return D.researched[id]; }).sort(function(a, b){ return a.name.localeCompare(b.name); });
+    var sn = el("span", "schools");   // each name highlighted for a coaching change, as elsewhere
+    rs.forEach(function(r, i){ if (i) sn.appendChild(document.createTextNode(" · ")); sn.appendChild(C.markCoach(el("span", null, r.name), r.masseyName)); });
+    td.appendChild(sn);
     tr.appendChild(td);
     var n = el("td", "num", c.schools.length + " of " + size);
     n.appendChild(meter(c.schools.length, size, "mini"));

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="theme.js?v=dd1d1b73"></script><meta charset="utf-8">
+<!doctype html><html lang="en"><head><script src="theme.js?v=5d44d082"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NE10 Beach Rosters</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -537,8 +537,8 @@
   <code>tools/beach_check.py</code>. Program list cross-checked against the NCAA Directory (women's beach volleyball). Full pull log in <code>data/2026/logs/NE10_RESULTS.md</code>.</footer>
 </main>
 <div class="tt" id="tooltip" role="tooltip"></div>
-<script src="data/schools.js?v=ae5877f8"></script>
-<script src="compare.js?v=6c3aa3a9"></script>
+<script src="data/schools.js?v=c11e4517"></script>
+<script src="compare.js?v=e74610c2"></script>
 <script src="data/beach.js?v=bcf4421c"></script>
 <script>
 (function(){
@@ -569,7 +569,7 @@
       var court = r.court.map(player), beach = r.beach.map(player), paired = {};
       r.court.forEach(function(p){ if ("beach" in p) paired[p.beach] = true; });
       cards.push({
-        id: s.id, name: s.name, current: s.current, share: b.share,
+        id: s.id, name: s.name, team: s.masseyName, current: s.current, share: b.share,
         label: C.beachLabel(b), tone: C.beachFlag(b), note: b.note || "",
         crossover: b.crossover, courtSize: b.courtSize, beachSize: b.beachSize,
         courtSeason: b.courtSeason, beachSeason: b.beachSeason,
@@ -611,7 +611,7 @@
 
   var nav = document.getElementById("nav");
   DATA.schools.forEach(function(s){
-    var a = el("a", null, s.name); a.href = "#" + s.id; nav.appendChild(a);
+    var a = C.markCoach(el("a", null, s.name), s.team); a.href = "#" + s.id; nav.appendChild(a);
   });
 
   // ---------- summary chart ----------
@@ -628,7 +628,7 @@
   }
   DATA.schools.forEach(function(s){
     var row = el("a", "barrow brow"); row.href = "#" + s.id;
-    row.appendChild(el("span", "name" + (s.current ? " current" : ""), s.name));
+    row.appendChild(C.markCoach(el("span", "name" + (s.current ? " current" : ""), s.name), s.team));
     var track = el("span", "track");
     var ctx = el("span", "bar context"); ctx.style.left = "0"; ctx.style.width = pct(s.courtSize);
     var on = el("span", "bar"); on.style.left = "0"; on.style.width = pct(s.crossover);
@@ -670,7 +670,7 @@
     var card = el("article", "bcard" + (s.current ? " current" : "")); card.id = s.id;
     card.dataset.share = s.share;
     var top = el("div", "bcard-top"), left = el("div");
-    var h3 = el("h3", null, s.name);
+    var h3 = el("h3"); h3.appendChild(C.markCoach(el("span", null, s.name), s.team));
     if(s.current) h3.appendChild(el("span", "cur", "comparing to"));
     left.appendChild(h3);
     if(s.note) left.appendChild(el("div", "loc", s.note));

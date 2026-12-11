@@ -28,14 +28,13 @@
   }
   var api = { KEY: KEY, get: get, apply: apply, isDark: isDark, coachOn: coachOn, onchange: null };
   apply(get());
-  // the orange mark on a school with a coaching change (compare.js markCoach; the Python-built pages use the
-  // class too), styled here once for every page; data-coach="off" hides it
+  // the coaching-change marks (compare.js markCoach; the Python-built pages use the classes too): yellow for a new or
+  // interim head coach, orange for an open job; styled here once for every page; data-coach="off" hides both
   var st = document.createElement("style");
-  st.textContent = ".coach-chg{background:rgba(232,115,12,.30);box-shadow:0 0 0 2px rgba(232,115,12,.30);" +
-    "border-radius:3px;}:root[data-coach=off] .coach-chg{background:none;box-shadow:none;}" +
-    ".coach-tag{color:#c2410c;font-weight:700;font-size:12px;text-decoration:none;}" +
-    "@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .coach-tag{color:#fb923c;}}" +
-    ":root[data-theme=dark] .coach-tag{color:#fb923c;}";
+  st.textContent = ".coach-chg{background:rgba(234,88,12,.20);box-shadow:0 0 0 2px rgba(234,88,12,.20);" +
+    "border-radius:3px;}.coach-new{background:rgba(234,179,8,.24);box-shadow:0 0 0 2px rgba(234,179,8,.24);" +
+    "border-radius:3px;}:root[data-coach=off] .coach-chg,:root[data-coach=off] .coach-new{background:none;box-shadow:none;}";
+
   (document.head || document.documentElement).appendChild(st);
   // picked in another tab (the index's settings): follow it here too
   window.addEventListener("storage", function (e) {

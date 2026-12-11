@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=dd1d1b73"></script>
+<head><script src="theme.js?v=5d44d082"></script>
 <meta charset="UTF-8">
 <title>NCAA Women's Volleyball Conferences 2026</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -789,7 +789,8 @@
       </div>
       <div class="view-sec" role="group" aria-labelledby="coach-title" id="coach-sec" hidden>
         <span class="view-title" id="coach-title">Highlight</span>
-        <label><input type="checkbox" id="f-coach"> <span class="coach-chg">Coaching changes</span> in orange
+        <label><input type="checkbox" id="f-coach"> Coaching changes: <span class="coach-new">new or interim coach</span>,
+          <span class="coach-chg">job open</span>
           (<a href="coaching.html">list</a>)</label>
       </div>
       <div class="saved-sec" aria-labelledby="saved-title">
@@ -1031,7 +1032,7 @@
       <span class="what">D1 and D2 programs losing a starter next season, by position:</span>
       <span class="pos-links" id="outgoing-positions"></span></li>
     <li><span class="label">Transfer portal</span>
-      <span class="what">portal entries and commits (copied Dec 9, 10:01 PM; VB Nerd D1 Dec 10, 6:41 AM; SI D1 Dec 10, 6:39 AM), by position:</span>
+      <span class="what">portal entries and commits (copied Dec 10, 7:57 PM; VB Nerd D1 Dec 10, 7:58 PM; SI D1 Dec 10, 7:57 PM), by position:</span>
       <span class="pos-links"><a href="portal/all.html">All</a> <a href="portal/setters.html">Setters</a> <a href="portal/outside-hitters.html">Outside Hitters</a> <a href="portal/opposites.html">Opposites / Right Sides</a> <a href="portal/middle-blockers.html">Middle Blockers</a> <a href="portal/liberos.html">Liberos / DS</a></span></li>
     <li><a href="known/players.html">Known players</a>
       <span class="what">51 marked known, and 204 more from Colorado</span></li>
@@ -1065,8 +1066,8 @@
 </div>
 </main>
 
-<script src="data/schools.js?v=ae5877f8"></script>
-<script src="compare.js?v=6c3aa3a9"></script>
+<script src="data/schools.js?v=c11e4517"></script>
+<script src="compare.js?v=e74610c2"></script>
 <script src="data/places.js?v=9f2e48c7"></script>
 <script>
 (function(){
@@ -1991,7 +1992,7 @@ function renderMiniCard(host, div, confName){
     box.addEventListener("change", function(){ saved = C.setSaved(m, box.checked); refreshSaved(); });
     label.appendChild(box);
     var name = el("span", "mini-school-name");
-    name.appendChild(C.markCoach(el("span", null, full), m));   // orange when its head coach changed
+    name.appendChild(C.markCoach(el("span", null, full), m));   // yellow new/interim coach, orange open job
     name.appendChild(el("span", "div-tag", t.division));
     name.title = full;
     name.appendChild(el("small", null, teamWhere(m) + " · Massey #" + t.rank + (m === settings.school ? " · comparing to" : "")));

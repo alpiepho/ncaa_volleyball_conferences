@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="theme.js?v=dd1d1b73"></script>
+<head><script src="theme.js?v=5d44d082"></script>
 <meta charset="UTF-8">
 <title>Outgoing Liberos / DS</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -204,10 +204,10 @@
   <p class="foot" id="foot"></p>
 </div>
 
-<script src="data/schools.js?v=ae5877f8"></script>
+<script src="data/schools.js?v=c11e4517"></script>
 <script src="data/eligibility.js?v=27bd0a9d"></script>
-<script src="data/portal.js?v=dcdaa9a6"></script>
-<script src="compare.js?v=6c3aa3a9"></script>
+<script src="data/portal.js?v=4d5f0b95"></script>
+<script src="compare.js?v=e74610c2"></script>
 <script>
 (function(){
 "use strict";
@@ -415,7 +415,7 @@ v.groups.forEach(function(g){
     var r = x.school, tr = el("tr", r.masseyName === BASE ? "current" : null);
     tr.id = "row-" + r.id;
     tr.appendChild(el("td", "num", r.natRank == null ? "—" : String(r.natRank)));
-    var sc = el("td", "school"); sc.appendChild(el("b", null, r.name));
+    var sc = el("td", "school"); sc.appendChild(C.markCoach(el("b", null, r.name), r.masseyName));
     if (r.masseyName === BASE) sc.appendChild(el("span", "tag cmp", "comparing to"));
     var c = D.conferences[r.confSlug];
     sc.appendChild(el("span", "conf", (c.indexTitle || c.title) + (r.confRank ? " · conf. rank " + r.confRank : "")));

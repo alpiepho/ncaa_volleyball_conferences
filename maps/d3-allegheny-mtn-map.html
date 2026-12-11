@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="../theme.js?v=dd1d1b73"></script>
+<head><script src="../theme.js?v=5d44d082"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Allegheny Mtn (D3) School Map</title>
@@ -163,8 +163,8 @@
   </aside>
 </div>
 
-<script src="../data/schools.js?v=ae5877f8"></script>
-<script src="../compare.js?v=6c3aa3a9"></script>
+<script src="../data/schools.js?v=c11e4517"></script>
+<script src="../compare.js?v=e74610c2"></script>
 <script>
 (function(){
   "use strict";
@@ -341,7 +341,7 @@
     var wrap = document.createElement("div");
     wrap.className = "pop";
     var h = document.createElement("h3"); h.textContent = s.name; wrap.appendChild(h);
-    var cc = C.coachChange(s.team);   // coaching change (COACHING_CHANGES.md): orange name, and the change
+    var cc = C.coachChange(s.team);   // coaching change (COACHING_CHANGES.md): yellow (new/interim) or orange (open) name, and the change
     if (cc){
       var hn = C.markCoach(document.createElement("span"), s.team); hn.textContent = s.name;
       h.textContent = ""; h.appendChild(hn);
