@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../theme.js?v=5d44d082"></script>
+<meta charset="UTF-8">
+<title>UNLV Volleyball Home Towns</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- One team's home-town map. Source: tools/site/hometowns_map.html; tools/hometowns.py build() fills in the data
+     (data/2026/hometowns/<id>.json players) and the page fields. Leaflet and Esri tiles as on the conference maps;
+     the street map follows the theme. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root{
+    color-scheme: light;
+    --page-bg:#f9f9f7; --surface:#fcfcfb; --surface-raised:#ffffff;
+    --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+    --grid:#e1e0d9; --border:rgba(11,11,11,0.10);
+    --accent:#2a78d6; --accent-soft:rgba(42,120,214,0.10);
+    --track:#ebeae4; --warn:#c2410c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --page-bg:#0d0d0d; --surface:#1a1a19; --surface-raised:#232322;
+      --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8a8984;
+      --grid:#333331; --border:rgba(255,255,255,0.12);
+      --accent:#5a9ce8; --accent-soft:rgba(90,156,232,0.16);
+      --track:#2c2c2a; --warn:#fb923c;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page-bg:#0d0d0d; --surface:#1a1a19; --surface-raised:#232322;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8a8984;
+    --grid:#333331; --border:rgba(255,255,255,0.12);
+    --accent:#5a9ce8; --accent-soft:rgba(90,156,232,0.16);
+    --track:#2c2c2a; --warn:#fb923c;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--page-bg); color:var(--text-primary);
+        font:15px/1.5 "Work Sans",-apple-system,BlinkMacSystemFont,sans-serif; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 20px 60px; }
+  @media (max-width:520px){ .wrap{ padding-inline:16px; } }
+  a{ color:var(--accent); }
+  .home{ font:600 12px/1 "Work Sans",sans-serif; text-decoration:none; color:var(--text-secondary);
+         border:1px solid var(--border); border-radius:999px; padding:6px 12px; background:var(--surface-raised); margin-right:6px; }
+  .home:hover{ color:var(--accent); border-color:var(--accent); }
+  h1{ font:600 26px/1.2 "Oswald",sans-serif; margin:18px 0 6px; }
+  .sub{ color:var(--text-secondary); margin:0 0 6px; max-width:780px; }
+  .foot{ margin-top:30px; color:var(--text-muted); font-size:13px; max-width:900px; }
+  .updated{ color:var(--text-muted); font-size:13px; margin:0 0 12px; }
+  #map{ height:620px; border:1px solid var(--border); border-radius:10px; margin:10px 0; }
+  @media (max-width:520px){ #map{ height:460px; } }
+  .btns{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .btns button{ font:600 12.5px/1 "Work Sans",sans-serif; padding:7px 13px; border:1px solid var(--border); border-radius:999px;
+                background:var(--surface-raised); color:var(--text-secondary); cursor:pointer; }
+  .btns button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .key{ display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; color:var(--text-secondary); margin:4px 0; }
+  .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; vertical-align:-1px; border:1px solid #333; }
+  .dot.sq{ border-radius:2px; }
+  #away{ font-size:13px; color:var(--text-secondary); }
+  .table-scroll{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; background:var(--surface-raised); border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:13.5px; }
+  th, td{ text-align:left; padding:7px 10px; border-top:1px solid var(--grid); vertical-align:top; }
+  th{ font:600 11px/1.2 "Work Sans",sans-serif; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); border-top:none; background:var(--surface); }
+  td a{ font-weight:600; text-decoration:none; }
+  tr.hide{ display:none; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip{ background:var(--surface-raised); color:var(--text-primary); }
+  .leaflet-popup-content{ margin:12px 14px; font:13px/1.45 "Work Sans", system-ui, sans-serif; }
+  .leaflet-container a.leaflet-popup-close-button{ color:var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home carry" href="../index.html">← 00 Home</a><a class="home carry" href="../hometowns.html">Home towns</a>
+  <h1>UNLV Volleyball: Home Towns, 2026 and 2027</h1>
+  <p class="sub">Every player's home town on UNLV's 2026 roster (19 players) and its spring 2027 roster
+    (16), as the team's roster pages list them. Click a marker for details.</p>
+  <p class="updated">Made Dec 23, 2026 · <a id="report" href="#">UNLV in its conference report</a> ·
+    <a id="roster" href="#" target="_blank" rel="noopener">2027 roster</a></p>
+  <div class="btns"><button data-v="all" class="on">2026 and 2027</button><button data-v="A">2026 roster</button><button data-v="B">2027 roster</button></div>
+  <div class="key"><span><i class="dot" style="background:#2563eb"></i>on both rosters</span>
+    <span><i class="dot" style="background:#9ca3af"></i>2026 only (leaving)</span>
+    <span><i class="dot" style="background:#16a34a"></i>new for 2027</span>
+    <span><i class="dot sq" style="background:#CF0A2C"></i>UNLV</span></div>
+  <div id="map"></div>
+  <p id="away"></p>
+  <div class="table-scroll"><table id="list"><tr><th>Player</th><th>#</th><th>Pos</th><th>Year</th><th>Ht</th><th>Rosters</th><th>Home town</th><th>High school</th></tr></table></div>
+  <p class="foot">Home towns are placed with the U.S. Census places file (a few abroad by hand).</p>
+</div>
+<script src="../compare.js?v=a0a897c5"></script>
+<script>
+// links back carry the viewer's settings, as on every other page
+(function(){
+  var C = window.Compare; if (!C) return;
+  var settings = C.load();
+  Array.prototype.forEach.call(document.querySelectorAll("a.carry"), function(a){
+    a.href = C.withSettings(a.getAttribute("href"), settings);
+  });
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var D = {"players": [{"name": "Arrie Brown", "home": "Tulsa, Okla.", "hs": "Booker T. Washington HS", "pos": "OH", "clsA": "Fr", "ht": "6'0\"", "noA": "5", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/arrie-brown/17444", "clsB": "So", "noB": "5", "ll": [36.1279, -95.9023], "group": "both"}, {"name": "Brooklynn Williams", "home": "Las Vegas, Nev.", "hs": "Bishop Gorman HS", "pos": "MB", "clsA": "So", "ht": "5'11\"", "noA": "18", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/brooklynn-williams/17429", "clsB": "R-So", "noB": "18", "ll": [36.2335, -115.264], "group": "both"}, {"name": "Julie Beckham", "home": "Henderson, Nev.", "hs": "Coronado HS", "pos": "OH", "clsA": "Fr", "ht": "6'0\"", "noA": "7", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/julie-beckham/17561", "clsB": "So", "noB": "7", "ll": [36.009, -115.0268], "group": "both"}, {"name": "Kadence Wilson", "home": "Honolulu, O‘ahu", "hs": "Mililani HS", "pos": "L", "clsA": "Fr", "ht": "5'7\"", "noA": "2", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/kadence-wilson/17584", "clsB": "R-Fr", "noB": "2", "ll": [21.3069, -157.8583], "group": "both"}, {"name": "Natalie Monroe", "home": "Santa Cruz, Calif.", "hs": "Santa Cruz HS", "pos": "OH", "clsA": "Fr", "ht": "6'2\"", "noA": "10", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/natalie-monroe/17560", "clsB": "So", "noB": "10", "ll": [36.9744, -122.0353], "group": "both"}, {"name": "Sanja Popović", "home": "Belgrade, Serbia", "hs": "Zok Spartak", "pos": "MB", "clsA": "Fr", "ht": "6'2\"", "noA": "14", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/sanja-popovi/17612", "clsB": "So", "noB": "14", "ll": [44.8125, 20.4612], "group": "both"}, {"name": "Tia Traudt", "home": "Grand Island, Neb.", "hs": "Grand Island HS", "pos": "OH", "clsA": "So", "ht": "6'0\"", "noA": "3", "inA": true, "inB": true, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/tia-traudt/17443", "clsB": "Jr", "noB": "3", "ll": [40.9214, -98.3586], "group": "both"}, {"name": "Anna Blaine", "home": "Spring, Texas", "hs": "Concordia Lutheran HS", "pos": "S", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/anna-blaine/18017", "inB": true, "clsB": "Sr", "ht": "6'0\"", "noB": "", "ll": [30.0622, -95.384], "group": "B"}, {"name": "Jada Williams", "home": "Fredericksburg, Va.", "hs": "Stafford HS", "pos": "MB/OH", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/jada-williams/18075", "inB": true, "clsB": "5th", "ht": "6'2\"", "noB": "", "ll": [38.2993, -77.4867], "group": "B"}, {"name": "Kaylee Piepho", "home": "Fort Collins, Colo.", "hs": "Fossil Ridge HS", "pos": "S", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/kaylee-piepho/18074", "inB": true, "clsB": "Jr", "ht": "5'10\"", "noB": "", "ll": [40.5482, -105.0648], "group": "B"}, {"name": "Lexie Mason", "home": "Burlington, Wash.", "hs": "Burlington Edison HS", "pos": "MB", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/lexie-mason/18014", "inB": true, "clsB": "Jr", "ht": "6'1\"", "noB": "", "ll": [48.4664, -122.3289], "group": "B"}, {"name": "Lyric Kelly", "home": "Rancho Cucamonga, Calif.", "hs": "Rancho Cucamonga HS", "pos": "MB", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/lyric-kelly/18016", "inB": true, "clsB": "Fr", "ht": "6'1\"", "noB": "", "ll": [34.1303, -117.5661], "group": "B"}, {"name": "Maja Malinowska", "home": "Wloclawek, Poland", "hs": "Stezyca Secondary School of Sports Championships", "pos": "OH", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/maja-malinowska/18076", "inB": true, "clsB": "Sr", "ht": "6'0\"", "noB": "", "ll": [52.6483, 19.0677], "group": "B"}, {"name": "Rayishon Jackman", "home": "Taipei, Taiwan", "hs": "Emporia State / Alabama A&M", "pos": "OH", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/rayishon-jackman/18013", "inB": true, "clsB": "Sr", "ht": "5'8\"", "noB": "", "ll": [25.033, 121.5654], "group": "B"}, {"name": "Reina Jones", "home": "Fulshear, Texas", "hs": "Fulshear HS", "pos": "S", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/reina-jones/18015", "inB": true, "clsB": "Fr", "ht": "6'0\"", "noB": "", "ll": [29.6924, -95.8866], "group": "B"}, {"name": "Willow Watson", "home": "Las Vegas, Nev.", "hs": "Arbor View HS", "pos": "MB/OPP", "inA": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/willow-watson/18012", "inB": true, "clsB": "Jr", "ht": "6'2\"", "noB": "", "ll": [36.2335, -115.264], "group": "B"}, {"name": "Alexa Ankerstar", "home": "Round Rock, Texas", "hs": "Round Rock HS", "pos": "S", "clsA": "So", "ht": "5'10\"", "noA": "0", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/alexa-ankerstar/17418", "ll": [30.5261, -97.6635], "group": "A"}, {"name": "Basia Latos", "home": "Lazy, Poland", "hs": "School of Sports Championship", "pos": "OH", "clsA": "Jr", "ht": "5'11\"", "noA": "21", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/basia-latos/17425", "ll": [50.4275, 19.3947], "group": "A"}, {"name": "Caleigh King", "home": "Southlake, Texas", "hs": "Southlake Carroll HS", "pos": "L", "clsA": "Sr", "ht": "5'6\"", "noA": "8", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/caleigh-king/17424", "ll": [32.9545, -97.1489], "group": "A"}, {"name": "Cami Christiansen", "home": "Cedar Hills, Utah", "hs": "Lone Peak HS", "pos": "OPP", "clsA": "Jr", "ht": "6'3\"", "noA": "4", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/cami-christiansen/17525", "ll": [40.412, -111.7543], "group": "A"}, {"name": "Jada Ingram", "home": "Topeka, Kan.", "hs": "Washburn Rural HS", "pos": "MB", "clsA": "Jr", "ht": "6'0\"", "noA": "1", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/jada-ingram/17423", "ll": [39.0347, -95.6962], "group": "A"}, {"name": "Jaida Harris", "home": "Las Vegas, Nev.", "hs": "Lake Mead Christian Academy", "pos": "OH", "clsA": "R-Jr", "ht": "6'2\"", "noA": "15", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/jaida-harris/17422", "ll": [36.2335, -115.264], "group": "A"}, {"name": "Kaia Thiele", "home": "San Antonio, Texas", "hs": "Cornerstone Christian", "pos": "S", "clsA": "So", "ht": "5'11\"", "noA": "22", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/kaia-thiele/17427", "ll": [29.4628, -98.5246], "group": "A"}, {"name": "Kamiera Watkins", "home": "Euless, Texas", "hs": "Euless Trinity HS", "pos": "OPP/MB", "clsA": "Sr", "ht": "6'0\"", "noA": "6", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/kamiera-watkins/17583", "ll": [32.8494, -97.0786], "group": "A"}, {"name": "Kamryn Scroggins", "home": "Pearland, Texas", "hs": "Glenda Dawson HS", "pos": "S", "clsA": "Gr", "ht": "5'9\"", "noA": "19", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/kamryn-scroggins/17562", "ll": [29.5557, -95.323], "group": "A"}, {"name": "Logan Lindsay", "home": "Layton, Utah", "hs": "Layton HS", "pos": "OPP", "clsA": "Sr", "ht": "6'2\"", "noA": "11", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/logan-lindsay/17426", "ll": [41.0774, -111.9607], "group": "A"}, {"name": "Rheanna Deen-Jackson", "home": "Houston, Texas", "hs": "Atascocita HS", "pos": "MB", "clsA": "Jr", "ht": "6'1\"", "noA": "9", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/rheanna-deenjackson/17420", "ll": [29.7857, -95.3888], "group": "A"}, {"name": "Sloan Cleveland", "home": "Prosper, Texas", "hs": "Prestonwood Christian Academy", "pos": "L", "clsA": "So", "ht": "5'7\"", "noA": "16", "inA": true, "inB": false, "bio": "https://unlvrebels.com/sports/womens-volleyball/roster/sloan-cleveland/17419", "ll": [33.2413, -96.8124], "group": "A"}], "campus": [36.10605, -115.13846], "team": "UNLV", "season": 2026, "next": 2027, "nextUrl": "https://unlvrebels.com/sports/womens-volleyball/roster", "conf": "mwc", "id": "unlv"};
+var S = D.season, N = D.next;
+var COL = {both:"#2563eb", A:"#9ca3af", B:"#16a34a"};
+var rep = "../" + D.conf + "-report.html";
+document.getElementById("report").href = (window.Compare ? window.Compare.withSettings(rep, window.Compare.load()) : rep) + "#profile-" + D.id;
+document.getElementById("roster").href = D.nextUrl;
+var map = L.map("map", {worldCopyJump:true}).setView(D.campus, 4);
+var ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+var ATTR = 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>';
+function esri(n){ return L.tileLayer(ESRI + n + "/MapServer/tile/{z}/{y}/{x}", {maxZoom:18, attribution:ATTR}); }
+var dark = window.ncaaTheme ? window.ncaaTheme.isDark() : !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+if (window.ncaaTheme) window.ncaaTheme.onchange = function(){ if (window.ncaaTheme.isDark() !== dark) location.reload(); };
+(dark ? L.layerGroup([esri("Canvas/World_Dark_Gray_Base"), esri("Canvas/World_Dark_Gray_Reference")]) : esri("World_Street_Map")).addTo(map);
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function num(p){
+  var a = p.noA, b = p.noB, t;
+  if (a && b) t = a === b ? "#" + a : "#" + a + " (" + S + ") → #" + b + " (" + N + ")";
+  else if (a) t = "#" + a + (p.inB ? " (" + S + ")" : "");
+  else if (b) t = "#" + b;
+  else t = "";
+  if (!b && p.inB && !a) t = "not posted yet";
+  return esc(t);
+}
+function year(p){ return [p.clsA && esc(p.clsA) + " (" + S + ")", p.clsB && esc(p.clsB) + " (" + N + ")"].filter(Boolean).join(" → "); }
+function rosters(p){ return p.group === "both" ? S + ", " + N : p.group === "A" ? S + " only" : N + " (new)"; }
+function name(p){ return p.bio ? '<a href="' + esc(p.bio) + '" target="_blank" rel="noopener">' + esc(p.name) + "</a>" : esc(p.name); }
+// players from the same town: spread a little so every marker can be clicked
+var seen = {}, layers = [];
+D.players.forEach(function(p){
+  if (!p.ll) return;
+  var k = p.ll.join(","), i = seen[k] = (seen[k] == null ? -1 : seen[k]) + 1;
+  var ll = i ? [p.ll[0] + 0.05 * Math.cos(i * 2.1) * Math.ceil(i / 6), p.ll[1] + 0.07 * Math.sin(i * 2.1) * Math.ceil(i / 6)] : p.ll;
+  var pop = "<b>" + name(p) + "</b> · " + esc(p.pos) + "<br>Number: " + num(p) + "<br>Year: " + (year(p) || "?") +
+    "<br>Height: " + (esc(p.ht) || "?") + "<br>" + esc(p.home) + (p.hs ? "<br>HS: " + esc(p.hs) : "") +
+    "<br>Rosters: " + rosters(p) + (p.note ? "<br><i>" + esc(p.note) + "</i>" : "");
+  var m = L.circleMarker(ll, {radius:8, color:"#222", weight:1, fillColor:COL[p.group], fillOpacity:0.9}).bindPopup(pop).bindTooltip(esc(p.name));
+  layers.push({p:p, m:m, ll:ll});
+});
+L.marker(D.campus, {icon: L.divIcon({className:"", iconSize:[16,16],
+  html:'<div style="width:15px;height:15px;background:#CF0A2C;border:2px solid #fff;outline:1px solid #333;border-radius:3px"></div>'})})
+  .bindTooltip(esc(D.team)).addTo(map);
+var tbl = document.getElementById("list");
+D.players.forEach(function(p){
+  var tr = tbl.insertRow(); tr.dataset.g = p.group;
+  tr.innerHTML = '<td><i class="dot" style="background:' + COL[p.group] + '"></i>' + name(p) + "</td>" +
+    "<td>" + num(p) + "</td><td>" + esc(p.pos) + "</td><td>" + year(p) + "</td><td>" + esc(p.ht) + "</td><td>" + rosters(p) + "</td>" +
+    "<td>" + esc(p.home) + (p.ll ? "" : " (not on the map)") + "</td><td>" + esc(p.hs) + (p.note ? " <i>(" + esc(p.note) + ")</i>" : "") + "</td>";
+});
+// home towns outside North America: a link that zooms in on each
+var away = layers.filter(function(x){ return x.ll[1] > -60 || x.ll[1] < -170; });
+var awayEl = document.getElementById("away");
+var view = "all";
+function show(){
+  var pts = [D.campus];
+  layers.forEach(function(x){
+    var on = view === "all" || x.p.group === "both" || x.p.group === view;
+    map.removeLayer(x.m);
+    if (!on) return;
+    x.m.addTo(map); pts.push(x.ll);
+  });
+  Array.prototype.slice.call(tbl.rows, 1).forEach(function(tr){
+    tr.classList.toggle("hide", !(view === "all" || tr.dataset.g === "both" || tr.dataset.g === view)); });
+  map.fitBounds(L.latLngBounds(pts), {padding:[30,30]});
+}
+if (away.length) {
+  awayEl.innerHTML = "Home towns abroad (click to zoom in): " + away.map(function(x, i){
+    return '<a href="#" data-i="' + i + '">' + esc(x.p.name) + " (" + esc(x.p.home) + ")</a>"; }).join(", ") +
+    ' · <a href="#" id="back">back to the full view</a>';
+  Array.prototype.forEach.call(awayEl.querySelectorAll("a[data-i]"), function(a){ a.onclick = function(e){ e.preventDefault();
+    var x = away[+a.dataset.i]; map.setView(x.ll, 5); x.m.openPopup(); }; });
+  document.getElementById("back").onclick = function(e){ e.preventDefault(); show(); };
+}
+Array.prototype.forEach.call(document.querySelectorAll(".btns button"), function(b){ b.onclick = function(){
+  Array.prototype.forEach.call(document.querySelectorAll(".btns button"), function(x){ x.classList.toggle("on", x === b); });
+  view = b.dataset.v; show(); }; });
+show();
+})();
+</script>
+</body>
+</html>

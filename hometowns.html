@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head><script src="theme.js?v=5d44d082"></script>
+<meta charset="UTF-8">
+<title>Home Towns</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Home towns: the list of team home-town maps. Source: tools/site/hometowns.html; tools/hometowns.py build()
+     fills the list with one line per data/2026/hometowns/<id>.json. Linked from the index's page list and the site map. -->
+<style>
+  :root{
+    color-scheme: light;
+    --page-bg:#f9f9f7; --surface:#fcfcfb; --surface-raised:#ffffff;
+    --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#898781;
+    --grid:#e1e0d9; --border:rgba(11,11,11,0.10);
+    --accent:#2a78d6; --accent-soft:rgba(42,120,214,0.10);
+    --track:#ebeae4; --warn:#c2410c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --page-bg:#0d0d0d; --surface:#1a1a19; --surface-raised:#232322;
+      --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8a8984;
+      --grid:#333331; --border:rgba(255,255,255,0.12);
+      --accent:#5a9ce8; --accent-soft:rgba(90,156,232,0.16);
+      --track:#2c2c2a; --warn:#fb923c;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page-bg:#0d0d0d; --surface:#1a1a19; --surface-raised:#232322;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8a8984;
+    --grid:#333331; --border:rgba(255,255,255,0.12);
+    --accent:#5a9ce8; --accent-soft:rgba(90,156,232,0.16);
+    --track:#2c2c2a; --warn:#fb923c;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--page-bg); color:var(--text-primary);
+        font:15px/1.5 "Work Sans",-apple-system,BlinkMacSystemFont,sans-serif; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 20px 60px; }
+  @media (max-width:520px){ .wrap{ padding-inline:16px; } }
+  a{ color:var(--accent); }
+  .home{ font:600 12px/1 "Work Sans",sans-serif; text-decoration:none; color:var(--text-secondary);
+         border:1px solid var(--border); border-radius:999px; padding:6px 12px; background:var(--surface-raised); margin-right:6px; }
+  .home:hover{ color:var(--accent); border-color:var(--accent); }
+  h1{ font:600 26px/1.2 "Oswald",sans-serif; margin:18px 0 6px; }
+  .sub{ color:var(--text-secondary); margin:0 0 6px; max-width:780px; }
+  .foot{ margin-top:30px; color:var(--text-muted); font-size:13px; max-width:900px; }
+  .links{ list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:15px; }
+  .links a{ font-weight:600; text-decoration:none; }
+  .links a:hover{ text-decoration:underline; }
+  .links .what{ color:var(--text-muted); font-size:13.5px; }
+  .links .what::before{ content:" — "; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home carry" href="index.html">← 00 Home</a>
+  <h1>Home Towns</h1>
+  <p class="sub">Where a team's players come from: a map of every player's home town on this season's roster and next
+    spring's, colored by who stays, who leaves, and who is new. From the team's own roster pages.</p>
+  <ul class="links">
+    <li><a href="hometowns/unlv.html">UNLV</a> <span class="what">Mountain West: 2026 roster (19) and spring 2027 roster (16); made Dec 23, 2026</span></li>
+  </ul>
+  <p class="foot">Names, home towns, and high schools are as the public rosters list them. More teams can be added.</p>
+</div>
+<script src="compare.js?v=a0a897c5"></script>
+<script>
+// links back carry the viewer's settings, as on every other page
+(function(){
+  var C = window.Compare; if (!C) return;
+  var settings = C.load();
+  Array.prototype.forEach.call(document.querySelectorAll("a.carry"), function(a){
+    a.href = C.withSettings(a.getAttribute("href"), settings);
+  });
+})();
+</script>
+</body>
+</html>
